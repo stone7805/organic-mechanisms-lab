@@ -1,0 +1,134 @@
+/* ==========================================================================
+   Design Tokens — Organic Mechanisms Lab
+   Fresh Modern Science Editorial (Light default + High-Contrast Dark Mode)
+   Zero external fonts/CDNs for instantaneous mobile & campus Wi-Fi loading
+   ========================================================================== */
+
+:root {
+  /* Typography */
+  --font-sans: "PingFang SC", "Hiragino Sans GB", "Noto Sans CJK SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "JetBrains Mono", Menlo, Monaco, Consolas, monospace;
+
+  /* Surfaces (Light Theme — Warm Academic Paper) */
+  --bg-page: #F5F7FA;
+  --bg-surface: #FFFFFF;
+  --bg-surface-subtle: #F1F5F9;
+  --bg-surface-hover: #E8EEF6;
+  --bg-stage: #FFFFFF;
+  --bg-stage-accent: #F8FAFC;
+  --bg-header: rgba(255, 255, 255, 0.92);
+  --bg-overlay: rgba(15, 23, 42, 0.48);
+
+  /* Borders */
+  --border-subtle: rgba(15, 23, 42, 0.08);
+  --border-medium: rgba(15, 23, 42, 0.14);
+  --border-strong: rgba(15, 23, 42, 0.24);
+
+  /* Text Hierarchy */
+  --text-primary: #0F172A;
+  --text-secondary: #334155;
+  --text-muted: #64748B;
+  --text-inverse: #FFFFFF;
+
+  /* Curated Scientific Palette (No purple-on-dark tropes) */
+  --brand-primary: #0F766E;       /* Deep Lab Teal */
+  --brand-primary-hover: #115E59;
+  --brand-primary-soft: #CCFBF1;
+  --brand-primary-tint: rgba(15, 118, 110, 0.09);
+
+  --accent-sky: #0284C7;          /* Nucleophile / Electron Flow Blue */
+  --accent-sky-soft: #E0F2FE;
+  --accent-sky-tint: rgba(2, 132, 199, 0.10);
+
+  --arrow-color: #E11D48;         /* Authentic Textbook Mechanism Crimson */
+  --arrow-soft: #FFE4E6;
+  --arrow-tint: rgba(225, 29, 72, 0.10);
+
+  --accent-amber: #D97706;        /* Radical / Intermediate / Hint Amber */
+  --accent-amber-soft: #FEF3C7;
+  --accent-amber-tint: rgba(217, 119, 6, 0.11);
+
+  --accent-emerald: #059669;      /* Mastery / Correct Emerald */
+  --accent-emerald-soft: #D1FAE5;
+  --accent-emerald-tint: rgba(5, 150, 105, 0.11);
+
+  /* Element CPK Colors */
+  --el-c: #334155;
+  --el-h: #F8FAFC;
+  --el-h-stroke: #64748B;
+  --el-o: #DC2626;
+  --el-n: #2563EB;
+  --el-cl: #16A34A;
+  --el-br: #B45309;
+  --el-fe: #0D9488;
+  --bond-stroke: #1E293B;
+
+  /* Elevation */
+  --shadow-xs: 0 1px 2px rgba(15, 23, 42, 0.05);
+  --shadow-sm: 0 2px 8px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+  --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08), 0 2px 6px rgba(15, 23, 42, 0.04);
+  --shadow-lg: 0 20px 44px rgba(15, 23, 42, 0.16), 0 4px 12px rgba(15, 23, 42, 0.08);
+
+  /* Radii & Spacing */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-xl: 24px;
+  --radius-full: 9999px;
+
+  --header-height: 64px;
+  --max-width: 1280px;
+  --transition-fast: 150ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  --transition-med: 260ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+[data-theme="dark"] {
+  --bg-page: #0B1120;
+  --bg-surface: #131C31;
+  --bg-surface-subtle: #1B2741;
+  --bg-surface-hover: #243352;
+  --bg-stage: #0F172A;
+  --bg-stage-accent: #162038;
+  --bg-header: rgba(11, 17, 32, 0.90);
+  --bg-overlay: rgba(2, 6, 23, 0.72);
+
+  --border-subtle: rgba(248, 250, 252, 0.08);
+  --border-medium: rgba(248, 250, 252, 0.15);
+  --border-strong: rgba(248, 250, 252, 0.28);
+
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #94A3B8;
+  --text-inverse: #0F172A;
+
+  --brand-primary: #14B8A6;
+  --brand-primary-hover: #2DD4BF;
+  --brand-primary-soft: rgba(20, 184, 166, 0.20);
+  --brand-primary-tint: rgba(20, 184, 166, 0.14);
+
+  --accent-sky: #38BDF8;
+  --accent-sky-soft: rgba(56, 189, 248, 0.18);
+  --accent-sky-tint: rgba(56, 189, 248, 0.14);
+
+  --arrow-color: #FB7185;
+  --arrow-soft: rgba(251, 113, 133, 0.20);
+  --arrow-tint: rgba(251, 113, 133, 0.14);
+
+  --accent-amber: #FBBF24;
+  --accent-amber-soft: rgba(251, 191, 36, 0.18);
+  --accent-amber-tint: rgba(251, 191, 36, 0.14);
+
+  --accent-emerald: #34D399;
+  --accent-emerald-soft: rgba(52, 211, 153, 0.18);
+  --accent-emerald-tint: rgba(52, 211, 153, 0.14);
+
+  --el-c: #475569;
+  --el-h: #E2E8F0;
+  --el-h-stroke: #94A3B8;
+  --bond-stroke: #CBD5E1;
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-sm: 0 4px 12px rgba(0, 0, 0, 0.35);
+  --shadow-md: 0 10px 28px rgba(0, 0, 0, 0.45);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.65);
+}

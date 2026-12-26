@@ -1,0 +1,87 @@
+name: Build TTS Audio & Deploy GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Validate reaction data & export narration scripts
+        run: node scripts/export_narration.mjs
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install gTTS
+        run: python3 -m pip install --upgrade pip && pip install gTTS
+
+      - name: Restore cached Google TTS MP3 clips
+        uses: actions/cache@v4
+        with:
+          path: |
+            audio/mp3
+            audio/cache_meta.json
+          key: tts-mp3-${{ hashFiles('audio/scripts.json') }}
+          restore-keys: |
+            tts-mp3-
+
+      - name: Generate Google TTS MP3 narration & manifest
+        env:
+          GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+        run: python3 scripts/generate_tts.py --workers 3
+
+      - name: Package static GitHub Pages artifact (_site)
+        run: |
+          rm -rf _site
+          mkdir -p _site/audio
+          cp index.html _site/
+          cp -r css _site/css
+          cp -r js _site/js
+          cp audio/manifest.json _site/audio/manifest.json
+          if [ -d audio/mp3 ]; then
+            cp -r audio/mp3 _site/audio/mp3
+          fi
+          touch _site/.nojekyll
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+        with:
+          enablement: true
+
+      - name: Upload Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    needs: build
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
