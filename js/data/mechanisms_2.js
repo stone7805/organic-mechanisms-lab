@@ -1103,7 +1103,7 @@ export const MECHANISMS_PART2 = [
           ],
           annotations: [
             { x: 380, y: 28, text: '第1步 活化溴分子：苯环护盾太稳，靠 FeBr₃ 掰开 Br₂ 制造超级亲电体 Br⁺', tone: 'info' },
-            { x: 258, y: 336, text: '芳香大 π键护盾\n极其稳定，普通 Br₂ 攻不动', tone: 'success' }
+            { x: 258, y: 376, text: '芳香大 π键护盾\n极其稳定，普通 Br₂ 攻不动', tone: 'success' }
           ],
           arrows: [
             { id: 'arr-sear-1', type: 'full', from: { atomId: 'br2', offset: [18, 12] }, to: { atomId: 'fe', offset: [4, -24] }, bend: -28, label: '① 催化剂拉拢 Br', delay: 0 },

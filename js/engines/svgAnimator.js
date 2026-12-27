@@ -344,6 +344,7 @@ export class MechanismStage {
       bonds: svgEl('g', { class: 'ms-layer-bonds' }),
       ghosts: svgEl('g', { class: 'ms-layer-ghosts' }),
       atoms: svgEl('g', { class: 'ms-layer-atoms' }),
+      halolabels: svgEl('g', { class: 'ms-layer-halolabels', 'pointer-events': 'none' }),
       arrows: svgEl('g', { class: 'ms-layer-arrows' }),
       checkpoint: svgEl('g', { class: 'ms-layer-checkpoint' }),
       annotations: svgEl('g', { class: 'ms-layer-annotations' }),
@@ -441,10 +442,11 @@ export class MechanismStage {
     // Glow filter for flowing electron dots & radical pulses
     const electronGlow = svgEl('filter', {
       id: 'ms-electron-glow',
-      x: '-80%',
-      y: '-80%',
-      width: '260%',
-      height: '260%',
+      filterUnits: 'userSpaceOnUse',
+      x: -1000,
+      y: -1000,
+      width: 4000,
+      height: 4000,
     });
     electronGlow.appendChild(
       svgEl('feGaussianBlur', { in: 'SourceGraphic', stdDeviation: 2.6, result: 'glow' })
@@ -531,7 +533,7 @@ export class MechanismStage {
   }
 
   _clearLayers() {
-    ['halos', 'bonds', 'ghosts', 'atoms', 'arrows', 'checkpoint', 'annotations'].forEach((k) => {
+    ['halos', 'halolabels', 'bonds', 'ghosts', 'atoms', 'arrows', 'checkpoint', 'annotations'].forEach((k) => {
       if (this.layers[k]) this.layers[k].innerHTML = '';
     });
     this.atomElements.clear();
@@ -728,6 +730,7 @@ export class MechanismStage {
 
   _renderHalos(step) {
     this.layers.halos.innerHTML = '';
+    this.layers.halolabels.innerHTML = '';
     const halos = Array.isArray(step.halos) ? step.halos : [];
     const theme = this._themePalette();
 
@@ -791,19 +794,49 @@ export class MechanismStage {
       g.appendChild(shape);
 
       if (halo.label) {
-        const rawLy = ry >= 95 ? cy + ry - 12 : cy + ry + 15;
-        const ly = clamp(rawLy, 24, VIEW_H - 54);
+        // Collision-aware label placement: try several spots (below / above /
+        // beside the halo) and pick the first one that overlaps no atom.
+        const halfW = Math.min(String(halo.label).length * 5.6 + 6, 190);
+        const atomsNow = Array.isArray(step.atoms) ? step.atoms : [];
+        const hits = (xx, yy) => {
+          let n = 0;
+          for (const a of atomsNow) {
+            const pos = this.liveAtomPositions.get(a.id) || a;
+            if (pos.x === undefined || pos.y === undefined) continue;
+            if (Math.abs(pos.x - xx) < halfW + 22 && Math.abs(pos.y - (yy - 4)) < 26) n++;
+          }
+          return n;
+        };
+        const pref = ry >= 95 ? cy + ry - 12 : cy + ry + 15;
+        const raw = [
+          [cx, pref], [cx, cy + ry + 15], [cx, cy + ry + 34], [cx, cy - ry - 10],
+          [cx, cy - ry + 14], [cx, cy + ry - 12], [cx, cy + ry + 52], [cx, cy - ry - 30],
+          [cx - rx - halfW - 6, cy + ry * 0.6], [cx + rx + halfW + 6, cy + ry * 0.6],
+          [cx - rx - halfW - 6, cy - ry * 0.6], [cx + rx + halfW + 6, cy - ry * 0.6],
+        ].map(([xx, yy]) => [clamp(xx, halfW + 8, VIEW_W - halfW - 8), clamp(yy, 24, VIEW_H - 54)]);
+        let [lx, ly] = raw[0];
+        let best = Infinity;
+        for (const [xx, yy] of raw) {
+          const h = hits(xx, yy);
+          if (h < best) { best = h; lx = xx; ly = yy; }
+          if (h === 0) break;
+        }
         const lbl = svgEl('text', {
-          x: clamp(cx, 54, VIEW_W - 54),
+          x: lx,
           y: ly,
           'text-anchor': 'middle',
           fill: theme.textSecondary,
           'font-size': 11,
           'font-weight': 600,
-          'font-family': 'system-ui, -apple-system, "PingFang SC", sans-serif',
+          'font-family': 'system-ui, -apple-system, \"PingFang SC\", sans-serif',
         });
         lbl.textContent = halo.label;
-        g.appendChild(lbl);
+        // Drawn above atoms with a background-coloured outline so the text stays legible.
+        lbl.setAttribute('stroke', theme.stageBg);
+        lbl.setAttribute('stroke-width', '4');
+        lbl.setAttribute('stroke-linejoin', 'round');
+        lbl.setAttribute('paint-order', 'stroke');
+        this.layers.halolabels.appendChild(lbl);
       }
 
       this.layers.halos.appendChild(g);
