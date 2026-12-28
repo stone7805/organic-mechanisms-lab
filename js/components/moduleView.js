@@ -65,6 +65,15 @@ export function renderModuleView(container, {
     <div class="studio-layout">
       <!-- Left Sticky Visual Studio -->
       <div class="studio-left">
+        ${Array.isArray(moduleData.scenarios) && moduleData.scenarios.length > 1 ? `
+          <div class="scenario-switcher" id="scenario-switcher" role="tablist" aria-label="机理情境切换" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            ${moduleData.scenarios.map(sc => `
+              <button type="button" class="btn btn-secondary btn-sm scenario-pill" data-scenario-id="${escapeHtml(sc.id)}" data-scenario-step="${sc.stepIndex}">
+                ${escapeHtml(sc.label)}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
         <div class="stage-card">
           <div class="stage-toolbar">
             <div class="view-tabs" role="tablist" aria-label="动画视角切换">
@@ -84,8 +93,8 @@ export function renderModuleView(container, {
             <div class="stage-pane is-hidden" id="pane-3d">
               <div class="stage-3d-host" id="viewer-3d-host"></div>
               <div style="padding:8px 14px;border-top:1px solid var(--border-subtle);font-size:0.8rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span><strong>${escapeHtml(moduleData.scene3d?.title || '3D 立体分子视角')}</strong></span>
-                <span>${escapeHtml(moduleData.scene3d?.caption || '手指或鼠标拖拽 360° 旋转')}</span>
+                <span><strong id="viewer-3d-title">${escapeHtml(moduleData.scene3d?.title || '3D 立体分子视角')}</strong></span>
+                <span id="viewer-3d-caption">${escapeHtml(moduleData.scene3d?.caption || '手指或鼠标拖拽 360° 旋转')}</span>
               </div>
             </div>
           </div>
@@ -93,7 +102,8 @@ export function renderModuleView(container, {
           <div class="playback-bar">
             <div class="playback-nav">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-step" title="上一步 (←)">← 上一步</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-play-voice" title="播放/停止谷歌配音讲解 (空格)">🔊 听讲解</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-play-voice" title="播放/暂停/继续配音讲解 (空格)">🔊 听讲解</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-stop-voice" title="停止并归零讲解" style="display:none;">⏹ 停止</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-next-step" title="下一步 (→)">下一步 →</button>
             </div>
 
@@ -114,7 +124,7 @@ export function renderModuleView(container, {
         <div class="energy-card" aria-label="反应进程能量曲线">
           <div class="energy-card-head">
             <span>📈 反应进程与能量曲线（Reaction Coordinate）</span>
-            <small>${escapeHtml(moduleData.energyProfile?.deltaHLabel || '')}</small>
+            <small id="energy-delta-label">${escapeHtml(moduleData.energyProfile?.deltaHLabel || '')}</small>
           </div>
           <div id="energy-chart-host"></div>
         </div>
@@ -227,8 +237,14 @@ export function renderModuleView(container, {
     }
   }
 
-  function updateAudioButtonUI(playing) {
-    playBtn.textContent = playing ? '⏸ 暂停讲解' : '🔊 听讲解';
+  function updateAudioButtonUI(status) {
+    const mode = typeof status === 'string' ? status : (status ? 'playing' : 'idle');
+    playBtn.textContent =
+      mode === 'playing' ? '⏸ 暂停讲解' : mode === 'paused' ? '▶ 继续讲解' : '🔊 听讲解';
+    const stopBtn = container.querySelector('#btn-stop-voice');
+    if (stopBtn) {
+      stopBtn.style.display = mode === 'idle' ? 'none' : '';
+    }
     const isAuto = stateManager.getState().autoPlay;
     autoPlayBtn.classList.toggle('btn-primary', isAuto);
     autoPlayBtn.classList.toggle('btn-ghost', !isAuto);
@@ -438,13 +454,64 @@ export function renderModuleView(container, {
     }
   }
 
+  function getEffectiveEnergyProfile(step) {
+    return step?.energyProfile || moduleData.energyProfile;
+  }
+
+  function getEffectiveScene3D(step) {
+    const base = moduleData.scene3d || {};
+    const stepScene = step?.scene3d || null;
+    const id = stepScene?.id || base.id || moduleData.id;
+    const map = base.stepProgressMap;
+    const progress =
+      stepScene?.progress !== undefined
+        ? stepScene.progress
+        : Array.isArray(map) && map[stepIndex] !== undefined
+        ? map[stepIndex]
+        : (totalSteps > 1 ? stepIndex / (totalSteps - 1) : 0);
+    return {
+      id,
+      progress,
+      title: stepScene?.title || base.title || '3D 立体分子视角',
+      caption: stepScene?.caption || base.caption || '手指或鼠标拖拽 360° 旋转'
+    };
+  }
+
+  let active3DSceneId = null;
+
+  function syncScenarioUI(step) {
+    const switcher = container.querySelector('#scenario-switcher');
+    if (switcher && step?.scenarioId) {
+      switcher.querySelectorAll('.scenario-pill').forEach(btn => {
+        const isActive = btn.dataset.scenarioId === step.scenarioId;
+        btn.classList.toggle('btn-primary', isActive);
+        btn.classList.toggle('btn-secondary', !isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+    const deltaEl = container.querySelector('#energy-delta-label');
+    const effEnergy = getEffectiveEnergyProfile(step);
+    if (deltaEl) {
+      deltaEl.textContent = effEnergy?.deltaHLabel || '';
+    }
+    const eff3d = getEffectiveScene3D(step);
+    const titleEl = container.querySelector('#viewer-3d-title');
+    const capEl = container.querySelector('#viewer-3d-caption');
+    if (titleEl) titleEl.textContent = eff3d.title;
+    if (capEl) capEl.textContent = eff3d.caption;
+  }
+
   function sync3DToStep() {
+    const step = getCurrentStep();
+    const eff3d = getEffectiveScene3D(step);
+    syncScenarioUI(step);
     if (!viewer3d || !viewer3dLoaded) return;
-    const map = moduleData.scene3d?.stepProgressMap;
-    const targetT = Array.isArray(map) && map[stepIndex] !== undefined
-      ? map[stepIndex]
-      : (totalSteps > 1 ? stepIndex / (totalSteps - 1) : 0);
-    viewer3d.setProgress(targetT);
+    if (active3DSceneId !== eff3d.id) {
+      viewer3d.loadScene(eff3d.id, eff3d.progress);
+      active3DSceneId = eff3d.id;
+    } else {
+      viewer3d.setProgress(eff3d.progress);
+    }
   }
 
   function switchPane(pane) {
@@ -459,11 +526,11 @@ export function renderModuleView(container, {
       : '👆 拖拽画布 360° 观察立体构型';
 
     if (pane === '3d') {
+      const eff3d = getEffectiveScene3D(getCurrentStep());
       if (!viewer3d) {
         viewer3d = new MoleculeViewer3D(viewer3dHost);
-        const map = moduleData.scene3d?.stepProgressMap;
-        const initT = Array.isArray(map) && map[stepIndex] !== undefined ? map[stepIndex] : 0;
-        viewer3d.loadScene(moduleData.scene3d?.id || moduleData.id, initT);
+        viewer3d.loadScene(eff3d.id, eff3d.progress);
+        active3DSceneId = eff3d.id;
         viewer3dLoaded = true;
       } else {
         viewer3d.resize();
@@ -475,7 +542,7 @@ export function renderModuleView(container, {
   function goToStep(nextIdx, { animate = true, autoSpeak = false } = {}) {
     clearAutoAdvance();
     audioEngine.stop();
-    updateAudioButtonUI(false);
+    updateAudioButtonUI('idle');
 
     stepIndex = Math.max(0, Math.min(totalSteps - 1, nextIdx));
     currentCheckpointState = { solved: false, hintLevel: 0, lastWrong: false };
@@ -483,9 +550,10 @@ export function renderModuleView(container, {
     stateManager.markStepVisited(moduleData.id, stepIndex, totalSteps);
     const step = getCurrentStep();
     const mode = stateManager.getState().mode;
+    const effEnergy = getEffectiveEnergyProfile(step);
 
     stage2d.renderStep(stepIndex, { mode, animate });
-    energyChart.render(moduleData.energyProfile, step.energyX ?? (stepIndex / Math.max(1, totalSteps - 1)) * 90 + 5);
+    energyChart.render(effEnergy, step.energyX ?? (stepIndex / Math.max(1, totalSteps - 1)) * 90 + 5);
     sync3DToStep();
     renderStepDots();
     renderNarration();
@@ -509,6 +577,13 @@ export function renderModuleView(container, {
     }
   });
 
+  // Scenario switcher (e.g. E2 vs E1)
+  container.querySelector('#scenario-switcher')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-scenario-step]');
+    if (!btn) return;
+    goToStep(Number(btn.dataset.scenarioStep));
+  });
+
   // UI Button Listeners
   container.querySelector('#btn-back-home')?.addEventListener('click', () => onBackHome());
   container.querySelector('#btn-module-qr')?.addEventListener('click', () => onOpenQR(moduleData.id));
@@ -525,7 +600,7 @@ export function renderModuleView(container, {
       clearAutoAdvance();
       audioEngine.stop();
       highlightSentence(-1);
-      updateAudioButtonUI(false);
+      updateAudioButtonUI('idle');
     } else {
       speakCurrentStep(false);
     }
@@ -534,14 +609,14 @@ export function renderModuleView(container, {
   autoPlayBtn.addEventListener('click', () => {
     const nextAuto = !stateManager.getState().autoPlay;
     stateManager.setAudioSettings({ autoPlay: nextAuto });
-    updateAudioButtonUI(audioEngine.getState().playing);
+    updateAudioButtonUI(audioEngine.getState().playing ? 'playing' : 'idle');
     if (nextAuto) {
       speakCurrentStep(true);
     } else {
       clearAutoAdvance();
       audioEngine.stop();
       highlightSentence(-1);
-      updateAudioButtonUI(false);
+      updateAudioButtonUI('idle');
     }
   });
 
@@ -564,8 +639,9 @@ export function renderModuleView(container, {
         speakCurrentStep(st.autoPlay);
       }
     } else if (changeType === 'theme') {
+      const curStep = getCurrentStep();
       stage2d.renderStep(stepIndex, { mode: st.mode, animate: false });
-      energyChart.render(moduleData.energyProfile, getCurrentStep().energyX ?? 10);
+      energyChart.render(getEffectiveEnergyProfile(curStep), curStep.energyX ?? 10);
       if (viewer3d) viewer3d.resize();
     }
   });

@@ -34,22 +34,28 @@ export const MECHANISMS_PART2 = [
     ],
     energyProfile: {
       curvePoints: [
-        { x: 6, y: 38, label: '反应物', labelEn: 'Reactants' },
+        { x: 6, y: 38, label: 'CH₃CH₂Br + OH⁻', labelEn: 'Reactants' },
         { x: 52, y: 84, label: 'E2 过渡态 ‡', labelEn: 'E2 TS‡', isTS: true },
-        { x: 94, y: 24, label: '烯烃产物', labelEn: 'Alkene' }
+        { x: 94, y: 24, label: '乙烯 + H₂O + Br⁻', labelEn: 'Ethylene' }
       ],
       activationEnergyLabel: 'Ea (一步协同)',
-      deltaHLabel: '单峰协同 E2（对比两步 E1）'
+      deltaHLabel: 'E2 情境：单峰一步协同（无中间体）'
     },
+    scenarios: [
+      { id: 'e2', label: '⚡ E2 一步协同（溴乙烷 → 乙烯）', stepIndex: 0 },
+      { id: 'e1', label: '🧪 E1 两步对比（叔丁基溴 → 异丁烯）', stepIndex: 4 }
+    ],
     scene3d: {
       id: 'elimination',
-      title: 'E2 反式共平面 3D 立体视角',
+      title: 'E2 反式共平面 3D 立体视角（溴乙烷 → 乙烯）',
       caption: '拖动旋转，观察 β-H 与 Br 如何呈 180° 一上一下排布并坍塌成平面乙烯',
-      stepProgressMap: [0.0, 0.3, 0.55, 0.85, 1.0]
+      stepProgressMap: [0.0, 0.3, 0.55, 1.0, 0.58]
     },
     steps: [
       {
         id: 'elim-s1',
+        scenarioId: 'e2',
+        scenarioLabel: 'E2 一步协同 · 溴乙烷 → 乙烯',
         title: '认识 α-碳、β-氢与 180° 反式共平面',
         titleEn: 'α-Carbon, β-Hydrogen & Anti-periplanar Alignment',
         energyX: 10,
@@ -106,6 +112,7 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'elim-s2',
+        scenarioId: 'e2',
         title: 'E2 一步协同进攻：三支弯箭头同步！',
         titleEn: 'Concerted E2 Attack: Three Simultaneous Arrows',
         energyX: 34,
@@ -151,6 +158,7 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'elim-s3',
+        scenarioId: 'e2',
         title: 'E2 协同过渡态（无碳正离子中间体）',
         titleEn: 'Concerted E2 Transition State (No Carbocation)',
         energyX: 52,
@@ -196,6 +204,7 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'elim-s4',
+        scenarioId: 'e2',
         title: '产物乙烯生成与扎伊采夫规则',
         titleEn: 'Alkene Product & Zaitsev\'s Rule',
         energyX: 84,
@@ -240,9 +249,28 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'elim-s5',
+        scenarioId: 'e1',
+        scenarioLabel: 'E1 两步消去 · 叔丁基溴 → 异丁烯',
         title: '对比 E1 两步消去：先得碳正离子，再失质子',
         titleEn: 'Contrast with E1: Carbocation Intermediate First',
         energyX: 60,
+        energyProfile: {
+          curvePoints: [
+            { x: 6, y: 38, label: '(CH₃)₃CBr', labelEn: 't-BuBr' },
+            { x: 34, y: 88, label: 'TS1 ‡ (离去)', labelEn: 'TS1 (RDS)', isTS: true },
+            { x: 58, y: 56, label: '叔碳正离子', labelEn: '3° C⁺ Int.', isIntermediate: true },
+            { x: 78, y: 70, label: 'TS2 ‡ (失H⁺)', labelEn: 'TS2', isTS: true },
+            { x: 94, y: 24, label: '异丁烯 + H₃O⁺', labelEn: 'Isobutylene' }
+          ],
+          activationEnergyLabel: 'Ea1 (C–Br 断键)',
+          deltaHLabel: 'E1 情境：两步双峰（含叔碳正离子中间体谷）'
+        },
+        scene3d: {
+          id: 'e1',
+          progress: 0.58,
+          title: 'E1 两步消去 3D（4 碳叔丁基溴 → 平面叔碳正离子 → 异丁烯）',
+          caption: '拖动进度条或旋转模型：看 4 碳叔丁基溴先失 Br⁻ 成平面叔碳正离子，再由弱碱 H₂O 拔 β-H 生成异丁烯 (CH₃)₂C=CH₂'
+        },
         stage: {
           atoms: [
             { id: 'hw', el: 'H', x: 112, y: 82, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子氢', hint: '弱碱水分子的一员。', hands: 1, opacity: 1 },

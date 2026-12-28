@@ -455,8 +455,8 @@ const SCENES = {
       if (t < 0.25) return 'OH⁻ 沿 180° 背面直线逼近正四面体 CH₃Br';
       if (t < 0.42) return 'C–O 开始成键，3 个 H 原子伞骨向外张开';
       if (t <= 0.58) return '五配位三角双锥过渡态 [HO···CH₃···Br]⁻‡ (3H完全共面!)';
-      if (t < 0.8) return 'Br⁻ 离去，3 个 H 像雨伞遇狂风一样翻转!';
-      return '瓦尔登翻转完成 · 立体构型 100% 反转成 CH₃OH';
+      if (t < 0.8) return 'Br⁻ 离去，3 个 H 像雨伞遇狂风一样翻向另一侧!';
+      return '瓦尔登翻转完成 · 3 个 H 翻向另一侧生成 CH₃OH（手性底物将发生构型翻转）';
     },
     build(t) {
       const u = smoothstep(0.05, 0.95, t);
@@ -740,44 +740,172 @@ const SCENES = {
     },
   },
 
-  carbonyl: {
-    name: '羰基亲核加成 · 107° 伯吉-杜尼茨轨迹',
-    defaultYaw: 0.45,
-    defaultPitch: 0.32,
-    defaultZoom: 0.92,
+  e1: {
+    name: 'E1 两步消去 (叔丁基溴 → 平面叔碳正离子 → 异丁烯)',
+    defaultYaw: 0.34,
+    defaultPitch: 0.28,
+    defaultZoom: 0.84,
     caption(t) {
-      if (t < 0.25) return '平面 sp² 乙醛 · 羰基碳敞开上下两个平面';
-      if (t < 0.55) return 'CN⁻ 沿 107° Bürgi-Dunitz 黄金角度斜上方进攻!';
-      if (t < 0.8) return 'C=O π键打开推给氧，羰基碳向下压成角锥体';
-      return '生成立体四面体 sp³ 烷氧负离子中间体';
+      if (t < 0.25) return '第1步（决速步）：4 碳叔丁基溴 (CH₃)₃CBr 自行拉断 C–Br 键';
+      if (t < 0.62) return 'E1 中间体：Br⁻ 已离去，形成平面 sp² 叔碳正离子 (CH₃)₃C⁺（4 碳骨架）!';
+      if (t < 0.85) return '第2步（快步）：弱碱 H₂O 拔走 β-H，电子倒向形成 C=C 双键';
+      return 'E1 完成：生成平面 4 碳异丁烯 (CH₃)₂C=CH₂ + H₃O⁺ + Br⁻';
     },
     build(t) {
-      const u = smoothstep(0.06, 0.94, t);
-      const pyr = smoothstep(0.25, 0.94, t); // pyramidalization of carbonyl carbon
+      const p1 = smoothstep(0.05, 0.48, t); // Step 1: C-Br breaks -> planar 3° carbocation at t=0.5
+      const p2 = smoothstep(0.56, 0.94, t); // Step 2: H2O abstracts β-H -> planar isobutylene at t=1.0
 
-      const cPos = v3(0, 0, 0);
+      const ca = v3(0.32, 0, 0);
+      const liftY = lerp(0.52, 0, p1);
+      const cbLen = lerp(1.52, 1.33, p2);
+      const cb = v3(ca[0] - cbLen, liftY, 0);
+      const cMe1 = v3(ca[0] + 0.76, liftY, 1.32);
+      const cMe2 = v3(ca[0] + 0.76, liftY, -1.32);
+
+      // Leaving Br- departs downward in Step 1
+      const brPos = lerp3(v3(ca[0], -1.76, 0), v3(ca[0] + 0.2, -3.15, 0), p1);
+      const brOpacity = 1 - smoothstep(0.7, 1.0, t) * 0.48;
+
+      // β-H (upward from cb) and weak base H2O approaching from upper-left in Step 2
+      const hBetaStart = v3(cb[0] - 0.36, cb[1] + 1.02, 0);
+      const oStart = v3(-2.6, 2.35, 0);
+      const oMid = v3(-1.82, 1.78, 0);
+      const oEnd = v3(-2.45, 2.42, 0);
+      const oPos = t < 0.72
+        ? lerp3(oStart, oMid, smoothstep(0.36, 0.72, t))
+        : lerp3(oMid, oEnd, smoothstep(0.72, 1.0, t));
+      const hw1Pos = add3(oPos, v3(-0.74, 0.36, 0.34));
+      const hw2Pos = add3(oPos, v3(-0.74, 0.36, -0.34));
+      const hBetaPos = lerp3(hBetaStart, add3(oPos, v3(0.72, -0.44, 0)), smoothstep(0.58, 0.88, t));
+      const h2oOpacity = 1 - smoothstep(0.86, 1.0, t) * 0.35;
+
+      // 2 spectator H's on cb flatten into XZ plane (y=0) as cb=ca double bond forms
+      const hb1 = lerp3(v3(cb[0] - 0.38, cb[1] - 0.48, 0.88), v3(cb[0] - 0.54, 0, 0.94), p2);
+      const hb2 = lerp3(v3(cb[0] - 0.38, cb[1] - 0.48, -0.88), v3(cb[0] - 0.54, 0, -0.94), p2);
+
+      const atoms = [
+        { id: 'ca', el: 'C', pos: ca, badge: t > 0.34 && t < 0.76 ? '+' : '' },
+        { id: 'cb', el: 'C', pos: cb },
+        { id: 'hb1', el: 'H', pos: hb1 },
+        { id: 'hb2', el: 'H', pos: hb2 },
+        { id: 'hBeta', el: 'H', pos: hBetaPos, label: 'Hβ', opacity: h2oOpacity },
+        { id: 'o', el: 'O', pos: oPos, badge: t > 0.78 ? '+' : '', opacity: h2oOpacity },
+        { id: 'hw1', el: 'H', pos: hw1Pos, opacity: h2oOpacity },
+        { id: 'hw2', el: 'H', pos: hw2Pos, opacity: h2oOpacity },
+        { id: 'br', el: 'Br', pos: brPos, badge: t > 0.32 ? '−' : '', opacity: brOpacity },
+      ];
+
+      const bonds = [
+        { from: 'cb', to: 'hb1', type: 'single' },
+        { from: 'cb', to: 'hb2', type: 'single' },
+        { from: 'o', to: 'hw1', type: 'single', opacity: h2oOpacity },
+        { from: 'o', to: 'hw2', type: 'single', opacity: h2oOpacity },
+        { from: 'cb', to: 'ca', type: t < 0.74 ? 'single' : 'double' },
+      ];
+
+      // Add the other 2 methyl carbons on ca (4 carbons total: ca + cb + me1 + me2)
+      const me1Id = addMethylGroup(atoms, bonds, 'me1', ca, cMe1, [0, 1, 0], 0.3, 0.84);
+      const me2Id = addMethylGroup(atoms, bonds, 'me2', ca, cMe2, [0, 1, 0], 0.9, 0.84);
+      bonds.push({ from: 'ca', to: me1Id, type: 'single' });
+      bonds.push({ from: 'ca', to: me2Id, type: 'single' });
+
+      // Step 1: C-Br breaking bond
+      if (t < 0.16) {
+        bonds.push({ from: 'ca', to: 'br', type: 'single' });
+      } else if (t < 0.42) {
+        bonds.push({ from: 'ca', to: 'br', type: 'partial', color: '#F59E0B', opacity: brOpacity });
+      }
+
+      // Step 2: C-Hβ breaking, O-Hβ forming, C=C forming
+      if (t >= 0.62 && t < 0.74) {
+        bonds.push({ from: 'cb', to: 'ca', type: 'partial', color: '#E11D48' });
+      }
+      if (t < 0.6) {
+        bonds.push({ from: 'cb', to: 'hBeta', type: 'single' });
+      } else if (t < 0.8) {
+        bonds.push({ from: 'cb', to: 'hBeta', type: 'partial', color: '#F59E0B' });
+      }
+      if (t >= 0.56 && t < 0.8) {
+        bonds.push({ from: 'o', to: 'hBeta', type: 'partial', color: '#E11D48', opacity: h2oOpacity });
+      } else if (t >= 0.8) {
+        bonds.push({ from: 'o', to: 'hBeta', type: 'single', opacity: h2oOpacity });
+      }
+
+      // Empty 2p orbital lobes at carbocation intermediate (t ~ 0.5), then C=C π lobes at product (t ~ 1.0)
+      const lobes = [];
+      const carbocationAlpha = p1 * (1 - p2) * 0.34;
+      if (carbocationAlpha > 0.03) {
+        lobes.push(
+          { pos: v3(ca[0], 0.66, 0), r: 0.52, color: '#F59E0B', opacity: carbocationAlpha },
+          { pos: v3(ca[0], -0.66, 0), r: 0.52, color: '#F59E0B', opacity: carbocationAlpha }
+        );
+      }
+      const piAlpha = smoothstep(0.72, 0.96, t) * 0.34;
+      if (piAlpha > 0.02) {
+        const midX = (cb[0] + ca[0]) * 0.5;
+        lobes.push(
+          { pos: v3(midX, 0.6, 0), r: 0.6, color: '#8B5CF6', opacity: piAlpha },
+          { pos: v3(midX, -0.6, 0), r: 0.6, color: '#8B5CF6', opacity: piAlpha }
+        );
+      }
+
+      return { atoms, bonds, lobes, toruses: [], guides: [] };
+    },
+  },
+
+  carbonyl: {
+    name: '羰基亲核加成 · 107° 伯吉-杜尼茨轨迹 → 氰醇产物',
+    defaultYaw: 0.42,
+    defaultPitch: 0.30,
+    defaultZoom: 0.84,
+    caption(t) {
+      if (t < 0.24) return '平面 sp² 乙醛 · 羰基碳敞开上下两侧';
+      if (t < 0.50) return 'CN⁻ 沿与 C=O 键轴成约 107° 的 Bürgi–Dunitz 轨迹进攻!';
+      if (t < 0.76) return '四面体 sp³ 烷氧负离子中间体 O⁻：正从 HCN 夺取质子 H⁺';
+      if (t < 0.88) return '质子转移：O–H 成键，H–CN 断键并再生 CN⁻';
+      return '质子化完成：生成中性 α-羟基腈 CH₃CH(OH)CN（–OH 建成），CN⁻ 再生!';
+    },
+    build(t) {
+      const u1 = smoothstep(0.05, 0.60, t); // Phase 1: CN- attack
+      const pyr = smoothstep(0.18, 0.62, t); // Carbonyl carbon pyramidalizes to sp3
+      const u2 = smoothstep(0.66, 0.93, t); // Phase 2: Protonation of O- by HCN -> neutral -OH
+
+      const cPos = v3(-0.35, 0, 0);
       const dropY = -0.46 * pyr;
-      const coLen = lerp(1.24, 1.4, pyr);
-      const oPos = v3(coLen * Math.cos(0.32 * pyr), dropY * 0.95, 0);
-      const cMePos = v3(-0.72, dropY, 1.24);
-      const hAldPos = v3(-0.56, dropY * 0.9, -0.98);
+      const coLen = lerp(1.24, 1.42, pyr);
+      const oPos = add3(cPos, v3(coLen * Math.cos(0.32 * pyr), dropY * 0.92, 0));
+      const cMePos = add3(cPos, v3(-0.72, dropY, 1.24));
+      const hAldPos = add3(cPos, v3(-0.56, dropY * 0.9, -0.98));
 
       // 107° Bürgi-Dunitz trajectory relative to C=O (+X): tilted 17° past +Y toward -X
       const bdDir = v3(-Math.sin(17 * DEG), Math.cos(17 * DEG), 0);
-      const cnDist = lerp(2.85, 1.48, u);
-      const cCnPos = scale3(bdDir, cnDist);
-      const nCnPos = scale3(bdDir, cnDist + 1.18);
+      const cnDist = lerp(2.85, 1.48, u1);
+      const cCnPos = add3(cPos, scale3(bdDir, cnDist));
+      const nCnPos = add3(cPos, scale3(bdDir, cnDist + 1.18));
+
+      // Phase 2 proton donor HCN -> transfers H to O- to yield neutral cyanohydrin + regenerated CN-
+      const hcnVisible = smoothstep(0.46, 0.62, t);
+      const hOnO = add3(oPos, v3(0.84, 0.48, 0.06));
+      const hOnHcn = add3(oPos, v3(1.52, 0.56, 0.14));
+      const hProtPos = lerp3(hOnHcn, hOnO, u2);
+      const cCatStart = add3(hOnHcn, v3(1.02, 0.36, 0.08));
+      const cCatEnd = add3(hOnHcn, v3(1.68, 0.66, 0.16));
+      const cCatPos = lerp3(cCatStart, cCatEnd, smoothstep(0.74, 1.0, t));
+      const nCatPos = add3(cCatPos, v3(1.06, 0.38, 0.06));
+      const catOpacity = hcnVisible * (1 - smoothstep(0.88, 1.0, t) * 0.25);
+
+      const oBadge = t < 0.24 ? 'δ−' : (t >= 0.48 && t < 0.80 ? '−' : '');
 
       const atoms = [
-        { id: 'c', el: 'C', pos: cPos, badge: t < 0.35 ? 'δ+' : '' },
-        { id: 'o', el: 'O', pos: oPos, badge: t > 0.62 ? '−' : t < 0.35 ? 'δ−' : '' },
+        { id: 'c', el: 'C', pos: cPos, badge: t < 0.28 ? 'δ+' : '' },
+        { id: 'o', el: 'O', pos: oPos, badge: oBadge },
         { id: 'hAld', el: 'H', pos: hAldPos },
-        { id: 'cCn', el: 'C', pos: cCnPos, badge: t < 0.4 ? '−' : '' },
+        { id: 'cCn', el: 'C', pos: cCnPos, badge: t < 0.32 ? '−' : '' },
         { id: 'nCn', el: 'N', pos: nCnPos },
       ];
 
       const bonds = [
-        { from: 'c', to: 'o', type: t < 0.55 ? 'double' : 'single' },
+        { from: 'c', to: 'o', type: t < 0.42 ? 'double' : 'single' },
         { from: 'c', to: 'hAld', type: 'single' },
         { from: 'cCn', to: 'nCn', type: 'triple' },
       ];
@@ -785,23 +913,51 @@ const SCENES = {
       const meId = addMethylGroup(atoms, bonds, 'me', cPos, cMePos, [0, 1, 0], 0.5, 0.86);
       bonds.push({ from: 'c', to: meId, type: 'single' });
 
-      if (t >= 0.25 && t < 0.72) {
+      if (t >= 0.18 && t < 0.50) {
         bonds.push({ from: 'c', to: 'cCn', type: 'partial', color: '#E11D48' });
-      } else if (t >= 0.72) {
+      } else if (t >= 0.50) {
         bonds.push({ from: 'c', to: 'cCn', type: 'single' });
       }
 
-      // 107° Bürgi-Dunitz trajectory guide line
+      // Include proton transfer species & final O-H bond in Phase 2 (so t=1.0 is neutral cyanohydrin CH3CH(OH)CN!)
+      if (hcnVisible > 0.02) {
+        atoms.push(
+          { id: 'hProt', el: 'H', pos: hProtPos, opacity: Math.min(1, hcnVisible * 1.2) },
+          { id: 'cCat', el: 'C', pos: cCatPos, badge: t >= 0.80 ? '−' : '', opacity: catOpacity },
+          { id: 'nCat', el: 'N', pos: nCatPos, opacity: catOpacity }
+        );
+        bonds.push({ from: 'cCat', to: 'nCat', type: 'triple', opacity: catOpacity });
+
+        if (t < 0.68) {
+          bonds.push({ from: 'hProt', to: 'cCat', type: 'single', opacity: catOpacity });
+        } else if (t < 0.84) {
+          bonds.push({ from: 'hProt', to: 'cCat', type: 'partial', color: '#F59E0B', opacity: catOpacity });
+          bonds.push({ from: 'o', to: 'hProt', type: 'partial', color: '#E11D48', opacity: Math.min(1, hcnVisible * 1.2) });
+        } else {
+          bonds.push({ from: 'o', to: 'hProt', type: 'single' });
+        }
+      }
+
+      // 107° Bürgi-Dunitz trajectory guide line (angle relative to C=O bond axis)
       const guides = [];
-      const guideOp = (1 - smoothstep(0.55, 0.85, t)) * 0.6;
+      const guideOp = (1 - smoothstep(0.42, 0.62, t)) * 0.6;
       if (guideOp > 0.04) {
-        guides.push({
-          from: cPos,
-          to: scale3(bdDir, 2.7),
-          color: '#E11D48',
-          opacity: guideOp,
-          dashed: true,
-        });
+        guides.push(
+          {
+            from: cPos,
+            to: add3(cPos, scale3(bdDir, 2.7)),
+            color: '#E11D48',
+            opacity: guideOp,
+            dashed: true,
+          },
+          {
+            from: cPos,
+            to: add3(cPos, v3(2.1, 0, 0)),
+            color: '#0284C7',
+            opacity: guideOp * 0.7,
+            dashed: true,
+          }
+        );
       }
 
       return { atoms, bonds, lobes: [], toruses: [], guides };
@@ -924,11 +1080,11 @@ const SCENES = {
     defaultPitch: 0.46,
     defaultZoom: 0.86,
     caption(t) {
-      if (t < 0.22) return '平面六边形苯环 · 上下悬浮完整芳香 π 电子大环';
-      if (t < 0.42) return '强亲电试剂 Br⁺ 从苯环正上方进攻 C1 碳';
-      if (t <= 0.62) return 'σ-络合物：C1 被压成 sp³ 四面体，H 被挤到环下，芳香大环暂时断裂!';
-      if (t < 0.84) return '质子 H⁺ 离去，电子归还苯环重建共轭体系';
-      return '芳香大环瞬间满血复活! 生成完全平面的溴苯 C₆H₅Br';
+      if (t < 0.22) return '平面六边形苯环 · 上下悬浮完整 6π 芳香电子大环';
+      if (t < 0.42) return '强亲电物种（简写为 Br⁺）从苯环正上方进攻 C1 碳';
+      if (t <= 0.62) return 'σ-络合物：C1 凸成 sp³，其余 5 个 sp² 碳保留 4π 共轭（主要正电在 C2/C4/C6）!';
+      if (t < 0.84) return '质子 H⁺ 离去，电子归还苯环重建 6π 共轭体系';
+      return '6π 芳香大环满血复活! 生成完全平面的溴苯 C₆H₅Br';
     },
     build(t) {
       const p1 = smoothstep(0.05, 0.48, t); // Br+ attacks C1 top -> sp3 sigma complex at t=0.5
@@ -942,7 +1098,7 @@ const SCENES = {
       const bonds = [];
       const lobes = [];
 
-      // 6 benzene ring carbons in horizontal XZ plane (y=0), C0 at (+R, 0, 0)
+      // 6 benzene ring carbons in horizontal XZ plane (y=0), C0 (C1 in IUPAC numbering) at (+R, 0, 0)
       for (let i = 0; i < 6; i++) {
         const ang = (i * TAU) / 6;
         const cx = R * Math.cos(ang);
@@ -955,7 +1111,7 @@ const SCENES = {
           badge: showPos ? 'δ+' : '',
         });
 
-        // Spectator hydrogens on C1..C5 remain flat in XZ plane
+        // Spectator hydrogens on C2..C6 remain flat in XZ plane
         if (i !== 0) {
           atoms.push({
             id: `h${i}`,
@@ -966,15 +1122,17 @@ const SCENES = {
         }
       }
 
-      // Ring C-C bonds
+      // Ring C-C bonds: show alternating double bonds when aromatic, and explicit conjugated partial π bonds
+      // across the 5 sp2 carbons (c1-c2-c3-c4-c5, 4 π electrons) during the σ-complex stage (L6)
       for (let i = 0; i < 6; i++) {
         const next = (i + 1) % 6;
-        // Show alternating double bonds subtly when aromaticity is intact
-        const isDouble = sp3Factor < 0.35 && i % 2 === 1;
+        const isAromaticDouble = sp3Factor < 0.35 && i % 2 === 1;
+        const isSigmaConjugated = sp3Factor >= 0.35 && i >= 1 && i <= 4;
         bonds.push({
           from: `c${i}`,
           to: `c${next}`,
-          type: isDouble ? 'double' : 'single',
+          type: isAromaticDouble ? 'double' : isSigmaConjugated ? 'conjugated' : 'single',
+          color: isSigmaConjugated ? '#F43F5E' : undefined,
         });
       }
 
@@ -998,7 +1156,7 @@ const SCENES = {
         bonds.push({ from: 'c0', to: 'h0', type: 'partial', color: '#F59E0B', opacity: h0Opacity });
       }
 
-      // Electrophile Br+: hovers above C0 at t=0 -> bonds upward-outward (+54.7° sp3) at t=0.5 -> swings flat into XZ plane at t=1!
+      // Electrophile Br (pedagogical shorthand Br+): hovers above C0 -> bonds upward-outward (+54.7° sp3) -> swings flat into XZ plane!
       const brStart = v3(R + 0.15, 2.75, 0);
       const brSigma = v3(R + 0.85, 1.24, 0);
       const brFinal = v3(R + 1.62, 0, 0);
@@ -1017,10 +1175,10 @@ const SCENES = {
       }
 
       // Floating translucent aromatic π-electron torus rings above & below the benzene hexagon!
-      // At t=0 and t=1: full 360° glowing violet-sky ring; at t=0.5: breaks open at C0 (angle = 0) and turns warm rose!
+      // At t=0 and t=1: full 360° 6π violet-sky ring; at t=0.5: open 5-carbon 4π conjugated arc across C2-C6!
       const gapHalf = sp3Factor * 0.92; // opens wide gap around C0 when C0 is sp3
       const ringColor = sp3Factor > 0.35 ? '#F43F5E' : '#6366F1';
-      const ringAlpha = lerp(0.55, 0.34, sp3Factor);
+      const ringAlpha = lerp(0.55, 0.38, sp3Factor);
       const toruses = [
         {
           y: 0.56,
@@ -1062,6 +1220,7 @@ const SCENE_ALIASES = {
   sn1: 'sn1',
   elimination: 'elimination',
   e2: 'elimination',
+  e1: 'e1',
   carbonyl: 'carbonyl',
   aldehyde: 'carbonyl',
   esterification: 'esterification',
@@ -1826,6 +1985,25 @@ export class MoleculeViewer3D {
             data: { p0: pm, p1: pe, r3d: cylR, color: b.cpk.bond, opacity },
           });
         }
+
+        // Conjugated delocalized partial π rail (e.g., SEAr 5-carbon 4π σ-complex)
+        if (bond.type === 'conjugated') {
+          const piShift = v3(0, 0.14, 0);
+          const segCount = 4;
+          for (let i = 0; i < segCount; i++) {
+            const f0 = (i + 0.16) / segCount;
+            const f1 = (i + 0.68) / segCount;
+            const s0 = add3(lerp3(start3, end3, f0), piShift);
+            const s1 = add3(lerp3(start3, end3, f1), piShift);
+            const ps0 = this._project(s0);
+            const ps1 = this._project(s1);
+            renderQueue.push({
+              kind: 'partialSeg',
+              z: (ps0.z + ps1.z) * 0.5,
+              data: { ps0, ps1, color: bond.color || '#F43F5E', opacity: opacity * 0.85 },
+            });
+          }
+        }
       }
     }
 
@@ -2160,4 +2338,9 @@ export class MoleculeViewer3D {
       this.container.innerHTML = '';
     }
   }
+}
+
+export function getSceneDefinition(sceneId) {
+  const key = SCENE_ALIASES[String(sceneId || '').toLowerCase()] || 'blocks';
+  return SCENES[key] || SCENES.blocks;
 }
