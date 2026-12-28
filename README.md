@@ -23,12 +23,12 @@
    - 机理 06：醛酮羰基亲核加成（乙醛 + `HCN`）
    - 机理 07：酸催化酯化 / 亲核酰基取代（彻底讲透“酸脱羟基醇脱氢”）
    - 机理 08：苯环亲电取代 SEAr（芳香性破坏与恢复）
-3. **谷歌配音讲解（MP3 预生成 + 浏览器语音双引擎）**
-   - GitHub Actions 部署时自动运行 `scripts/generate_tts.py`（基于 Google TTS `gTTS` 中文语音）生成全站全部 3 档旁白的 MP3 音频并打包进 GitHub Pages，确保手机浏览器与微信扫一扫 100% 稳定发声。
-   - 扩展词典、原子档案与离线环境自动无缝降级至浏览器 Web Speech API。
+3. **双引擎语音讲解（MP3 预生成 + 浏览器语音回退）**
+   - GitHub Actions 部署时自动运行 `scripts/generate_tts.py`（默认采用 `gTTS` 中文语音）生成全站全部 3 档旁白的 MP3 音频并打包进 GitHub Pages；播放时优先加载预生成 MP3，在缺失或受限时回退至浏览器 Web Speech API。
+   - 语音加载失败或受浏览器自动播放策略限制时，页面给出清晰提示与重试入口，不影响文字旁白与交互动画学习（不做跨端 100% 自动发声承诺）。
 4. **教学二维码工坊 & 免登录本地成绩单**
    - 纯本地零 CDN 生成首页总二维码与每个专题的独立深链二维码，一键导出高清教学卡片 PNG 贴入 PPT 或学案。
-   - 本地 `localStorage` 记录学习进度与测验得分，一键生成带掌握环与分项成绩的高清打卡成绩单 PNG。
+   - 本地 `localStorage` 支持多学习者档案隔离，区分浏览完成、独立测验成绩、提示辅助与掌握状态，一键生成高清打卡成绩单 PNG。
 
 ## 本地运行
 
@@ -37,12 +37,14 @@ python3 -m http.server 8080
 # 打开 http://localhost:8080
 ```
 
-## 更新旁白与重新生成谷歌配音
+## 更新旁白与重新生成配音
 
 1. 修改 `js/data/` 中的旁白内容。
 2. 运行校验与脚本导出：
    ```bash
    node scripts/export_narration.mjs
    ```
-3. 推送到 `main` 分支后，GitHub Actions（`.github/workflows/deploy-pages.yml`）会自动合成更新的 Google TTS MP3 并重新发布 GitHub Pages。
-   - 如需升级至 Google Cloud Neural2 语音，只需在仓库 Settings → Secrets 中添加 `GOOGLE_TTS_API_KEY`。
+3. 合并并推送到默认部署分支（`launch-lab` 或 `main`）后，GitHub Actions（`.github/workflows/deploy-pages.yml`）会自动合成更新的 MP3 并重新发布 GitHub Pages。
+   - **默认引擎**：未配置 API Key 时使用 `gTTS`（Google Translate `zh-CN`）。
+   - **可选升级 Google Cloud TTS**：在仓库 `Settings → Secrets` 添加 `GOOGLE_TTS_API_KEY` 后，`scripts/generate_tts.py` 会切换到 Google Cloud TTS REST API，默认语音为 `cmn-CN-Wavenet-A`（若不可用则回退 `cmn-CN-Standard-A`）。
+   - **如需指定 Neural2 语音**（例如 `cmn-CN-Neural2-A`）：请在仓库 `Settings → Variables` 中新增变量 `GOOGLE_TTS_VOICE`（或本地运行时传入 `--voice cmn-CN-Neural2-A`）。

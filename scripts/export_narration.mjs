@@ -51,6 +51,11 @@ export function normalizeForChineseTTS(raw) {
     [/•CH₃|·CH₃|CH₃•|CH₃·/g, '甲基自由基'],
     [/CH₃⁺/g, '甲基碳正离子'],
 
+    // Unambiguous locant pronunciation (avoid "2-溴丙烷" sounding like "二溴丙烷")
+    [/2-溴丙烷[（(]\s*溴连在\s*2\s*号碳上\s*[)）]/g, '溴连在二号碳上的溴丙烷'],
+    [/2-溴丙烷/g, '溴连在二号碳上的溴丙烷'],
+    [/2-溴丁烷/g, '溴连在二号碳上的溴丁烷'],
+
     // Common molecules & formulas
     [/CH₃COOH/g, '乙酸'],
     [/CH₃CH₂OH|C₂H₅OH/g, '乙醇'],

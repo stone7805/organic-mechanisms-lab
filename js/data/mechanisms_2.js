@@ -56,7 +56,7 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'ho', el: 'H', x: 95, y: 136, label: 'H', charge: '', partial: '', lonePairs: [], role: '氢氧根上的氢', hint: '它紧紧拉着氧原子，共同组成强碱 OH⁻。', hands: 1, opacity: 1 },
-            { id: 'o1', el: 'O', x: 156, y: 114, label: 'O', charge: '-', partial: '', lonePairs: ['top', 'right'], role: '强碱中心', hint: '带负电荷与富余孤对电子，特别喜欢抓走带正电趋势的 β-氢。', hands: 1, opacity: 1 },
+            { id: 'o1', el: 'O', x: 156, y: 114, label: 'O', charge: '-', partial: '', lonePairs: ['top', 'right', 'bottom'], role: '强碱中心', hint: '带负电荷与 3 对孤对电子（完整八隅体），特别喜欢抓走带正电趋势的 β-氢。', hands: 1, opacity: 1 },
             { id: 'cb', el: 'C', x: 315, y: 208, label: 'C', zhLabel: 'β-碳', charge: '', partial: '', lonePairs: [], role: 'β-碳原子', hint: '紧挨着 α-碳的邻居碳，它身上连着可被消去的 β-氢。', hands: 4, opacity: 1 },
             { id: 'ca', el: 'C', x: 455, y: 208, label: 'C', zhLabel: 'α-碳', charge: '', partial: 'δ+', lonePairs: [], role: 'α-碳原子', hint: '直接连着离去基团溴（Br），因极性键拉扯而带部分正电 δ+。', hands: 4, opacity: 1 },
             { id: 'hb', el: 'H', x: 315, y: 114, label: 'H', zhLabel: 'β-氢', charge: '', partial: '', lonePairs: [], role: '反式共平面 β-氢', hint: '正朝上方，与正下方的 Br 恰好呈 180° 反式共平面，最容易被抓走！', hands: 1, opacity: 1, highlight: '#0284C7' },
@@ -64,7 +64,7 @@ export const MECHANISMS_PART2 = [
             { id: 'h3', el: 'H', x: 232, y: 258, label: 'H', charge: '', partial: '', lonePairs: [], role: '旁观氢原子', hint: '连在 β-碳上，随着双键形成将逐渐摊平。', hands: 1, opacity: 1 },
             { id: 'h4', el: 'H', x: 538, y: 162, label: 'H', charge: '', partial: '', lonePairs: [], role: 'α-碳旁观氢', hint: '连在 α-碳上，反应前后保持共价键相连。', hands: 1, opacity: 1 },
             { id: 'h5', el: 'H', x: 538, y: 242, label: 'H', charge: '', partial: '', lonePairs: [], role: 'α-碳旁观氢', hint: '连在 α-碳上，稍后与另外三颗氢一起构成平面乙烯。', hands: 1, opacity: 1 },
-            { id: 'br', el: 'Br', x: 455, y: 304, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['bottom', 'right'], role: '离去基团', hint: '电负性较强使 C–Br 成极性键，处于正下方准备带电子离开。', hands: 1, opacity: 1 }
+            { id: 'br', el: 'Br', x: 455, y: 304, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['left', 'bottom', 'right'], role: '离去基团', hint: '电负性较强使 C–Br 成极性键，中性成单键时带 3 对孤对电子，处于正下方准备带电子离开。', hands: 1, opacity: 1 }
           ],
           bonds: [
             { id: 'b-ho-o1', from: 'ho', to: 'o1', order: 1, style: 'solid', highlight: false },
@@ -112,7 +112,7 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'ho', el: 'H', x: 142, y: 134, label: 'H', charge: '', partial: '', lonePairs: [], role: '氢氧根上的氢', hint: '随着氧原子靠近 β-H，即将组成新的水分子。', hands: 1, opacity: 1 },
-            { id: 'o1', el: 'O', x: 204, y: 114, label: 'O', charge: '-', partial: '', lonePairs: ['top', 'right'], role: '强碱进攻中心', hint: '伸出孤对电子全箭头去拉走 β-H（质子）。', hands: 1, opacity: 1 },
+            { id: 'o1', el: 'O', x: 204, y: 114, label: 'O', charge: '-', partial: '', lonePairs: ['top', 'right', 'bottom'], role: '强碱进攻中心', hint: '伸出 3 对孤对电子中的一对，用全箭头去拉走 β-H（质子）。', hands: 1, opacity: 1 },
             { id: 'cb', el: 'C', x: 315, y: 208, label: 'C', zhLabel: 'β-碳', charge: '', partial: '', lonePairs: [], role: 'β-碳原子', hint: '把 C–H 键留下来的电子对立刻倒向 C–C 之间。', hands: 4, opacity: 1 },
             { id: 'ca', el: 'C', x: 455, y: 208, label: 'C', zhLabel: 'α-碳', charge: '', partial: 'δ+', lonePairs: [], role: 'α-碳原子', hint: '碳最多只能拉 4 只手，新 π 键一来就必须把 Br⁻ 推出去！', hands: 4, opacity: 1 },
             { id: 'hb', el: 'H', x: 315, y: 114, label: 'H', zhLabel: 'β-氢', charge: '', partial: '', lonePairs: [], role: '被夺取的质子', hint: '把自己的成键电子对留给碳骨架，自己作为质子 H⁺ 奔向 OH⁻。', hands: 1, opacity: 1 },
@@ -120,7 +120,7 @@ export const MECHANISMS_PART2 = [
             { id: 'h3', el: 'H', x: 232, y: 258, label: 'H', charge: '', partial: '', lonePairs: [], role: '旁观氢原子', hint: '稳稳留在 β-碳上。', hands: 1, opacity: 1 },
             { id: 'h4', el: 'H', x: 538, y: 162, label: 'H', charge: '', partial: '', lonePairs: [], role: 'α-碳旁观氢', hint: '稳稳留在 α-碳上。', hands: 1, opacity: 1 },
             { id: 'h5', el: 'H', x: 538, y: 242, label: 'H', charge: '', partial: '', lonePairs: [], role: 'α-碳旁观氢', hint: '稳稳留在 α-碳上。', hands: 1, opacity: 1 },
-            { id: 'br', el: 'Br', x: 455, y: 304, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['bottom', 'right'], role: '被推走的离去基团', hint: '连同 C–Br 键的一对电子异裂离去，变成稳定的溴负离子 Br⁻。', hands: 1, opacity: 1 }
+            { id: 'br', el: 'Br', x: 455, y: 304, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['left', 'bottom', 'right'], role: '被推走的离去基团', hint: '连同 C–Br 键的一对电子异裂离去，由 3 对孤对电子变为带 4 对孤对电子的 Br⁻。', hands: 1, opacity: 1 }
           ],
           bonds: [
             { id: 'b-ho-o1', from: 'ho', to: 'o1', order: 1, style: 'solid', highlight: false },
@@ -157,7 +157,7 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'ho', el: 'H', x: 128, y: 136, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子预备氢', hint: '跟着氧原子一起拉扯 β-H。', hands: 1, opacity: 1 },
-            { id: 'o1', el: 'O', x: 190, y: 114, label: 'O', charge: '', partial: 'δ-', lonePairs: ['top'], role: '半中和的氧', hint: '原本的负电荷正在通过拉拢 β-H 逐渐分散，此时带 δ-。', hands: 2, opacity: 1 },
+            { id: 'o1', el: 'O', x: 190, y: 114, label: 'O', charge: '', partial: 'δ-', lonePairs: ['top', 'bottom'], role: '半中和的氧', hint: '原本的 3 对孤对电子中有 1 对正与 β-H 形成部分键，余下 2 对留在氧上，此时带 δ-。', hands: 2, opacity: 1 },
             { id: 'cb', el: 'C', x: 318, y: 208, label: 'C', zhLabel: 'β-碳', charge: '', partial: '', lonePairs: [], role: '过渡态碳', hint: '正在从四面体向平面三角形过渡。', hands: 4, opacity: 1 },
             { id: 'ca', el: 'C', x: 448, y: 208, label: 'C', zhLabel: 'α-碳', charge: '', partial: '', lonePairs: [], role: '过渡态碳', hint: 'C=C 双键正在成形，周围氢原子逐渐展开成平面。', hands: 4, opacity: 1 },
             { id: 'hb', el: 'H', x: 274, y: 114, label: 'H', zhLabel: '转移中', charge: '', partial: '', lonePairs: [], role: '过渡态质子', hint: '夹在氧和 β-碳正中间：O···H 半成、C···H 半断。', hands: 1, opacity: 1 },
@@ -165,7 +165,7 @@ export const MECHANISMS_PART2 = [
             { id: 'h3', el: 'H', x: 240, y: 260, label: 'H', charge: '', partial: '', lonePairs: [], role: '旁观氢', hint: '向平面构型展开。', hands: 1, opacity: 1 },
             { id: 'h4', el: 'H', x: 520, y: 166, label: 'H', charge: '', partial: '', lonePairs: [], role: '旁观氢', hint: '向平面构型展开。', hands: 1, opacity: 1 },
             { id: 'h5', el: 'H', x: 520, y: 254, label: 'H', charge: '', partial: '', lonePairs: [], role: '旁观氢', hint: '向平面构型展开。', hands: 1, opacity: 1 },
-            { id: 'br', el: 'Br', x: 468, y: 314, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['bottom', 'right'], role: '正在脱离的溴', hint: 'C···Br 键不断拉长，电子越来越偏向溴原子，即将彻底独立成 Br⁻。', hands: 1, opacity: 1 }
+            { id: 'br', el: 'Br', x: 468, y: 314, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['left', 'bottom', 'right'], role: '正在脱离的溴', hint: 'C···Br 键不断拉长，电子越来越偏向溴原子，即将彻底独立成带 4 对孤对电子的 Br⁻。', hands: 1, opacity: 1 }
           ],
           bonds: [
             { id: 'b-ho-o1', from: 'ho', to: 'o1', order: 1, style: 'solid', highlight: false },
@@ -202,7 +202,7 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'ho', el: 'H', x: 92, y: 168, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子成员', hint: '与 O、β-H 一起组成了稳定的水分子 H₂O。', hands: 1, opacity: 1 },
-            { id: 'o1', el: 'O', x: 142, y: 126, label: 'O', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '水分子氧', hint: '成功抓到质子后变成电中性的水分子离开！', hands: 2, opacity: 1 },
+            { id: 'o1', el: 'O', x: 142, y: 126, label: 'O', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '水分子氧', hint: '成功抓到质子后变成电中性的水分子（2 键 + 2 对孤对电子）离开！', hands: 2, opacity: 1 },
             { id: 'hb', el: 'H', x: 192, y: 168, label: 'H', zhLabel: '原 β-氢', charge: '', partial: '', lonePairs: [], role: '并入水分子的氢', hint: '原本的 β-H 已经和新朋友氧拉稳手，变成了水的一部分。', hands: 1, opacity: 1 },
             { id: 'cb', el: 'C', x: 338, y: 208, label: 'C', charge: '', partial: '', lonePairs: [], role: '烯烃双键碳', hint: '现在是 sp² 杂化平面构型，与邻居稳稳双键相连。', hands: 4, opacity: 1 },
             { id: 'ca', el: 'C', x: 458, y: 208, label: 'C', charge: '', partial: '', lonePairs: [], role: '烯烃双键碳', hint: '双键（1 根 σ 键 + 1 根 π 键）把两个碳拉得更紧更短。', hands: 4, opacity: 1 },
@@ -210,7 +210,7 @@ export const MECHANISMS_PART2 = [
             { id: 'h3', el: 'H', x: 284, y: 268, label: 'H', charge: '', partial: '', lonePairs: [], role: '乙烯氢', hint: '键角舒展为约 120°。', hands: 1, opacity: 1 },
             { id: 'h4', el: 'H', x: 512, y: 148, label: 'H', charge: '', partial: '', lonePairs: [], role: '乙烯氢', hint: '与所有 6 个原子共处同一平面。', hands: 1, opacity: 1 },
             { id: 'h5', el: 'H', x: 512, y: 268, label: 'H', charge: '', partial: '', lonePairs: [], role: '乙烯氢', hint: '键角舒展为约 120°。', hands: 1, opacity: 1 },
-            { id: 'br', el: 'Br', x: 628, y: 294, label: 'Br', charge: '-', partial: '', lonePairs: ['top-left', 'bottom-left', 'bottom-right'], role: '溴负离子', hint: '带着一对电子满载而归，成为稳定的弱碱离子 Br⁻。', hands: 0, opacity: 1 }
+            { id: 'br', el: 'Br', x: 628, y: 294, label: 'Br', charge: '-', partial: '', lonePairs: ['top', 'right', 'bottom', 'left'], role: '溴负离子', hint: '带着 4 对孤对电子（完整八隅体，形式电荷 -1）满载而归，成为稳定的弱碱离子 Br⁻。', hands: 0, opacity: 1 }
           ],
           bonds: [
             { id: 'b-ho-o1', from: 'ho', to: 'o1', order: 1, style: 'solid', highlight: false },
@@ -242,7 +242,7 @@ export const MECHANISMS_PART2 = [
         id: 'elim-s5',
         title: '对比 E1 两步消去：先得碳正离子，再失质子',
         titleEn: 'Contrast with E1: Carbocation Intermediate First',
-        energyX: 94,
+        energyX: 60,
         stage: {
           atoms: [
             { id: 'hw', el: 'H', x: 112, y: 82, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子氢', hint: '弱碱水分子的一员。', hands: 1, opacity: 1 },
@@ -255,7 +255,7 @@ export const MECHANISMS_PART2 = [
             { id: 'ca', el: 'C', x: 442, y: 210, label: 'C', zhLabel: '碳正离子', charge: '+', partial: '', lonePairs: [], role: '叔碳正离子中间体', hint: '第1步 Br⁻ 已先离开！两个 CH₃ 和一个 CH₂ 帮它分担正电，呈平面三角形。', hands: 3, opacity: 1 },
             { id: 'me1', el: 'R', x: 516, y: 142, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '供电子甲基', hint: '甲基推电子稳定了叔碳正离子，这也是叔丁基溴易走 E1 的原因！', hands: 1, opacity: 1 },
             { id: 'me2', el: 'R', x: 516, y: 278, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '供电子甲基', hint: '两个甲基共同稳住中心碳正离子。', hands: 1, opacity: 1 },
-            { id: 'br', el: 'Br', x: 642, y: 294, label: 'Br', charge: '-', partial: '', lonePairs: ['top-left', 'bottom-left', 'bottom-right'], role: '第1步已离去的 Br⁻', hint: '在 E1 中，Br⁻ 不等碱来推，第 1 步自己就先辞职离开了！', hands: 0, opacity: 0.9 }
+            { id: 'br', el: 'Br', x: 642, y: 294, label: 'Br', charge: '-', partial: '', lonePairs: ['top', 'right', 'bottom', 'left'], role: '第1步已离去的 Br⁻', hint: '在 E1 中，Br⁻ 不等碱来推，第 1 步自己就带着 4 对孤对电子先离开了！', hands: 0, opacity: 0.9 }
           ],
           bonds: [
             { id: 'b-hw-o1', from: 'hw', to: 'o1', order: 1, style: 'solid', highlight: false },
@@ -411,9 +411,9 @@ export const MECHANISMS_PART2 = [
     },
     scene3d: {
       id: 'carbonyl',
-      title: '羰基平面 sp² → 四面体 sp³ 3D 转变',
-      caption: '旋转模型，看亲核试剂如何从斜上方约 107° 进攻平面羰基并撑开成四面体',
-      stepProgressMap: [0.0, 0.35, 0.7, 1.0]
+      title: '羰基平面 sp² → 四面体 sp³ 氰醇 3D 转变',
+      caption: '旋转模型：看 CN⁻ 沿与 C=O 键轴成约 107° 的轨迹进攻羰基碳，撑开成四面体并经质子化生成中性氰醇 CH₃CH(OH)CN',
+      stepProgressMap: [0.0, 0.32, 0.65, 1.0]
     },
     steps: [
       {
@@ -486,7 +486,7 @@ export const MECHANISMS_PART2 = [
           ],
           annotations: [
             { x: 380, y: 28, text: '决速步：CN⁻ 进攻羰基碳形成新 C–C 键，同时 π键打开把电子推给氧', tone: 'accent' },
-            { x: 215, y: 318, text: '沿约 107° 倾角接近羰基平面', tone: 'info' }
+            { x: 208, y: 320, text: '沿与 C=O 键轴成约 107° 的\nBürgi–Dunitz 轨迹进攻', tone: 'info' }
           ],
           arrows: [
             { id: 'arr-carb-1', type: 'full', from: { atomId: 'cn_c', offset: [22, -4] }, to: { atomId: 'c1', offset: [-22, -4] }, bend: -40, label: '① 亲核进攻羰基碳', delay: 0 },
@@ -497,7 +497,7 @@ export const MECHANISMS_PART2 = [
         narration: {
           beginner: '带着负电的氰负离子看准靶心冲上去，把自己的闲置电子对送给碳原子拉起新牵手。为了不超出 4 只手，碳原子立刻把双键里较松的那只手松开，把电子还给氧！',
           highschool: '这是整个反应的决速步：亲核试剂 CN⁻ 用全箭头进攻带 δ+ 的羰基碳形成新 C–C 共价键，同时 C=O 的 π键打开，电子对完全转移给氧原子。',
-          pro: '决速步中，CN⁻ 沿约 107° 的 Bürgi–Dunitz 轨迹向羰基 π* 轨道供电子，同步驱动 C=O π键异裂并将成键电子对定域至电负性更强的氧原子上。'
+          pro: '决速步中，CN⁻ 沿与 C=O 键轴呈约 107° 夹角的 Bürgi–Dunitz 轨迹向羰基 π* 轨道供电子，同步驱动 C=O π键异裂并将成键电子对定域至电负性更强的氧原子上。'
         },
         checkpoint: null
       },
@@ -695,8 +695,8 @@ export const MECHANISMS_PART2 = [
       pro: '完整呈现酸催化亲核酰基取代（加成-消除机理）：羰基质子化活化、醇亲核加成、质子穿梭转化 –OH 为优良离去基 –OH₂⁺、四面体坍塌脱水及可逆平衡控制。'
     },
     keyTakeaways: [
-      '浓硫酸的 H⁺ 先质子化乙酸羰基氧，极大增强羰基碳 δ+ 亲电性，让弱亲核的乙醇也能顺利进攻成四面体中间体。',
-      '质子转移（“换帽子”）把难离开的 –OH 变成优良离去基团 –OH₂⁺，随后 C=O 双键重建将整团水分子 H₂O 推下车。',
+      '在本例乙酸与乙醇的酸催化酯化中，酸催化剂（如浓硫酸）提供的 H⁺ 先质子化羰基氧，增强羰基碳 δ+ 亲电性，让弱亲核的乙醇顺利进攻成四面体中间体。',
+      '质子转移（“换帽子”）先将难离去的 –OH 质子化为带正电的 –OH₂⁺，随后 C=O 双键重建使 C–O 键断裂，以中性水分子 H₂O 形式离去。',
       '脱掉的 H₂O 中氧原子来自乙酸的羟基（酸脱羟基），质子来自乙醇（醇脱氢），且全过程每一步都可逆！'
     ],
     energyProfile: {
@@ -726,11 +726,11 @@ export const MECHANISMS_PART2 = [
           atoms: [
             { id: 'me', el: 'R', x: 236, y: 212, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '乙酸甲基', hint: '乙酸的骨架尾巴，反应全程稳稳不动。', hands: 1, opacity: 1 },
             { id: 'c1', el: 'C', x: 356, y: 212, label: 'C', zhLabel: '羰基碳', charge: '', partial: 'δ+', lonePairs: [], role: '待活化羰基碳', hint: '还没活化时对弱亲核的乙醇吸引力不够，需要酸催化来给它“加压”！', hands: 4, opacity: 1 },
-            { id: 'o1', el: 'O', x: 356, y: 114, label: 'O', zhLabel: '羰基氧', charge: '', partial: 'δ-', lonePairs: ['top-left', 'top-right'], role: '羰基氧', hint: '用孤对电子抓取浓硫酸提供的质子 H⁺，开启催化第一步。', hands: 2, opacity: 1 },
-            { id: 'hc', el: 'H', x: 266, y: 98, label: 'H', zhLabel: '催化质子', charge: '+', partial: '', lonePairs: [], role: '酸催化剂 H⁺', hint: '来自浓硫酸的质子，最后还会完好归还！', hands: 0, opacity: 1 },
+            { id: 'o1', el: 'O', x: 356, y: 114, label: 'O', zhLabel: '羰基氧', charge: '', partial: 'δ-', lonePairs: ['top-left', 'top-right'], role: '羰基氧', hint: '用 2 对孤对电子之一抓取酸催化剂提供的质子 H⁺，开启催化第一步。', hands: 2, opacity: 1 },
+            { id: 'hc', el: 'H', x: 266, y: 98, label: 'H', zhLabel: '催化质子', charge: '+', partial: '', lonePairs: [], role: '酸催化剂 H⁺', hint: '由本例酸催化剂（如浓硫酸）提供的质子，最后还会完好归还！', hands: 0, opacity: 1 },
             { id: 'o2', el: 'O', x: 422, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['bottom-left', 'top-right'], role: '乙酸羟基氧（主角！）', hint: '请牢牢盯住这颗带琥珀光环的氧！它来自乙酸羟基，最后会变成水离开！', hands: 2, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 500, y: 318, label: 'H', zhLabel: '酸羟基氢', charge: '', partial: '', lonePairs: [], role: '乙酸羟基氢', hint: '连在乙酸羟基氧上，稍后跟着一起组成水分子。', hands: 1, opacity: 1 },
-            { id: 'o3', el: 'O', x: 564, y: 182, label: 'O', zhLabel: '醇氧', charge: '', partial: '', lonePairs: ['left', 'bottom'], role: '等待进攻的乙醇氧', hint: '乙醇是电中性的弱亲核试剂，正等乙酸被酸活化后立刻出手。', hands: 2, opacity: 0.78 },
+            { id: 'o3', el: 'O', x: 564, y: 182, label: 'O', zhLabel: '醇氧', charge: '', partial: '', lonePairs: ['top', 'left'], role: '等待进攻的乙醇氧', hint: '乙醇是电中性的弱亲核试剂（带 2 对孤对电子），正等乙酸被酸活化后立刻出手。', hands: 2, opacity: 0.78 },
             { id: 'et', el: 'R', x: 646, y: 138, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '乙醇乙基', hint: '乙醇的乙基尾巴，最后会成为乙酸乙酯的一部分。', hands: 1, opacity: 0.78 },
             { id: 'h3', el: 'H', x: 572, y: 248, label: 'H', zhLabel: '醇氢', charge: '', partial: '', lonePairs: [], role: '乙醇羟基氢', hint: '这就是口诀“醇脱氢”里要脱掉的那颗氢！', hands: 1, opacity: 0.78 }
           ],
@@ -743,7 +743,7 @@ export const MECHANISMS_PART2 = [
             { id: 'b-o3-h3', from: 'o3', to: 'h3', order: 1, style: 'solid', highlight: false }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第1步 酸催化活化：浓硫酸提供 H⁺ 结合羰基氧，让羰基碳 δ+ 剧增！', tone: 'info' },
+            { x: 380, y: 28, text: '第1步 酸催化活化：酸催化剂（本例用浓硫酸）提供 H⁺ 结合羰基氧，使羰基碳 δ+ 剧增！', tone: 'info' },
             { x: 168, y: 288, text: '盯紧下方琥珀光环 O：\n它来自乙酸的 –OH！', tone: 'warn' },
             { x: 632, y: 318, text: '乙醇（弱亲核试剂）\n等待羰基活化', tone: 'info' }
           ],
@@ -753,9 +753,9 @@ export const MECHANISMS_PART2 = [
           halos: []
         },
         narration: {
-          beginner: '为什么做酯化反应一定要加浓硫酸？因为乙醇脾气温柔、冲劲不够。浓硫酸送来一颗带正电的小氢离子戴在乙酸头顶，让碳原子瞬间变得超级缺电子，游戏正式开局！',
-          highschool: '第一步是酸催化活化：浓硫酸提供的质子 H⁺ 结合到乙酸的羰基氧上，形成 C=O⁺H，极大增强了羰基碳的 δ+ 亲电性，从而大幅降低反应活化能。',
-          pro: '乙醇为弱亲核试剂，难以直接进攻未活化羧酸。催化质子先质子化羰基氧（而非羟基氧），形成共轭酸 C=O⁺H，显著降低羰基 π* 轨道能量并放大碳的亲电性。'
+          beginner: '本例乙酸与乙醇的酸催化酯化，为什么要加入酸催化剂，例如浓硫酸？因为乙醇脾气温柔、冲劲不够。酸催化剂送来一颗带正电的小氢离子戴在乙酸头顶，让碳原子瞬间变得超级缺电子，游戏正式开局！',
+          highschool: '第一步是酸催化活化：本例乙酸与乙醇的费歇尔酯化中，酸催化剂（如浓硫酸）提供的质子 H⁺ 结合到乙酸的羰基氧上，形成 C=O⁺H，极大增强了羰基碳的 δ+ 亲电性，从而大幅降低反应活化能。',
+          pro: '乙醇为弱亲核试剂，难以直接进攻未活化羧酸。催化质子（可由浓硫酸或其他酸催化剂提供）先质子化羰基氧（而非羟基氧），形成共轭酸 C=O⁺H，显著降低羰基 π* 轨道能量并放大碳的亲电性。'
         },
         checkpoint: null
       },
@@ -768,7 +768,7 @@ export const MECHANISMS_PART2 = [
           atoms: [
             { id: 'me', el: 'R', x: 236, y: 212, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '乙酸甲基', hint: '保持相连。', hands: 1, opacity: 1 },
             { id: 'c1', el: 'C', x: 356, y: 212, label: 'C', zhLabel: '活化羰基碳', charge: '', partial: 'δ+', lonePairs: [], role: '超强亲电中心', hint: '头顶的 O⁺ 拼命拉电子，使这颗碳像磁铁一样吸住乙醇的氧原子！', hands: 4, opacity: 1, highlight: '#E11D48' },
-            { id: 'o1', el: 'O', x: 356, y: 114, label: 'O', zhLabel: '质子化氧', charge: '+', partial: '', lonePairs: ['right'], role: '带正电羰基氧', hint: '带上正电后拼命把 C=O 双键电子拉向自己，准备接收 π键电子中和正电。', hands: 3, opacity: 1 },
+            { id: 'o1', el: 'O', x: 356, y: 114, label: 'O', zhLabel: '质子化氧', charge: '+', partial: '', lonePairs: ['right'], role: '带正电羰基氧', hint: '带上正电（3 键 + 1 对孤对电子）后拼命把 C=O 双键电子拉向自己，准备接收 π键电子中和正电。', hands: 3, opacity: 1 },
             { id: 'hc', el: 'H', x: 274, y: 98, label: 'H', zhLabel: '催化质子', charge: '', partial: '', lonePairs: [], role: '已结合的催化氢', hint: '乖乖待在羰基氧上当“增压帽”。', hands: 1, opacity: 1 },
             { id: 'o2', el: 'O', x: 422, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['bottom-left', 'top-right'], role: '乙酸羟基氧', hint: '来自乙酸的 –OH，仍在下方静待下一步变身。', hands: 2, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 500, y: 318, label: 'H', zhLabel: '酸羟基氢', charge: '', partial: '', lonePairs: [], role: '乙酸羟基氢', hint: '随酸羟基氧相连。', hands: 1, opacity: 1 },
@@ -821,11 +821,11 @@ export const MECHANISMS_PART2 = [
           atoms: [
             { id: 'me', el: 'R', x: 240, y: 214, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '乙酸甲基', hint: '此时中心碳连着四个单键，挤成了立体四面体！', hands: 1, opacity: 1 },
             { id: 'c1', el: 'C', x: 356, y: 214, label: 'C', zhLabel: '四面体碳', charge: '', partial: '', lonePairs: [], role: '四面体中间体中心', hint: '四个单键满满当当，必须挑一个最容易离开的基团推下车！', hands: 4, opacity: 1 },
-            { id: 'o1', el: 'O', x: 356, y: 116, label: 'O', zhLabel: '羟基氧', charge: '', partial: '', lonePairs: ['right', 'top'], role: '电中性羟基氧', hint: '已经变成中性 –OH，下一步它将用孤对电子帮我们重建 C=O 双键！', hands: 2, opacity: 1 },
+            { id: 'o1', el: 'O', x: 356, y: 116, label: 'O', zhLabel: '羟基氧', charge: '', partial: '', lonePairs: ['right', 'top'], role: '电中性羟基氧', hint: '已经变成中性 –OH（2 键 + 2 对孤对电子），下一步它将用孤对电子帮我们重建 C=O 双键！', hands: 2, opacity: 1 },
             { id: 'hc', el: 'H', x: 274, y: 98, label: 'H', zhLabel: '催化质子', charge: '', partial: '', lonePairs: [], role: '催化氢', hint: '暂时留在上方氧原子上。', hands: 1, opacity: 1 },
-            { id: 'o2', el: 'O', x: 424, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['bottom-left', 'top-right'], role: '即将变身水分子的氧', hint: '普通 –OH 很难离去；一旦接过 H⁺ 变成 –OH₂⁺，它就伪装成了极易离开的水分子！', hands: 2, opacity: 1, highlight: '#D97706' },
-            { id: 'h2', el: 'H', x: 360, y: 334, label: 'H', zhLabel: '酸羟基氢', charge: '', partial: '', lonePairs: [], role: '乙酸羟基氢', hint: '即将和转过来的醇氢会合组成 H₂O！', hands: 1, opacity: 1 },
-            { id: 'o3', el: 'O', x: 474, y: 186, label: 'O', zhLabel: '带正电醇氧', charge: '+', partial: '', lonePairs: [], role: '质子化醇氧', hint: '刚伸出孤对电子成键而带正电，正想把多余的 H⁺ 转手送出去。', hands: 3, opacity: 1 },
+            { id: 'o2', el: 'O', x: 424, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['bottom', 'right'], role: '即将质子化的羟基氧', hint: '普通 –OH 很难离去；接过 H⁺ 变成带正电的 –OH₂⁺ 后，断 C–O 键时就能以中性水分子 H₂O 顺利离开！', hands: 2, opacity: 1, highlight: '#D97706' },
+            { id: 'h2', el: 'H', x: 360, y: 334, label: 'H', zhLabel: '酸羟基氢', charge: '', partial: '', lonePairs: [], role: '乙酸羟基氢', hint: '即将和转过来的醇氢会合组成 –OH₂⁺ 并最终以 H₂O 离去！', hands: 1, opacity: 1 },
+            { id: 'o3', el: 'O', x: 474, y: 186, label: 'O', zhLabel: '带正电醇氧', charge: '+', partial: '', lonePairs: ['top'], role: '质子化醇氧', hint: '刚伸出孤对电子成键而形成 3 键 + 1 对孤对电子（形式电荷 +1），正想把多余的 H⁺ 转手送出去。', hands: 3, opacity: 1 },
             { id: 'et', el: 'R', x: 598, y: 132, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '乙基', hint: '已经稳稳接在酯的雏形上。', hands: 1, opacity: 1 },
             { id: 'h3', el: 'H', x: 522, y: 248, label: 'H', zhLabel: '醇脱的氢', charge: '', partial: '', lonePairs: [], role: '被转移的质子', hint: '这颗来自乙醇的氢正被“换帽子”转移给乙酸羟基氧！', hands: 1, opacity: 1 }
           ],
@@ -840,7 +840,7 @@ export const MECHANISMS_PART2 = [
             { id: 'b-o3-h3', from: 'o3', to: 'h3', order: 1, style: 'solid', highlight: true }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第3步 质子转移（“换帽子”）：把难走的 –OH 变成极易离去的 –OH₂⁺', tone: 'warn' },
+            { x: 380, y: 28, text: '第3步 质子转移（“换帽子”）：先将 –OH 质子化为带正电的 –OH₂⁺，为断键离去 H₂O 铺路', tone: 'warn' },
             { x: 162, y: 316, text: '拥挤的四面体中间体\n（溶液中经溶剂分子传递 H⁺）', tone: 'info' }
           ],
           arrows: [
@@ -852,9 +852,9 @@ export const MECHANISMS_PART2 = [
           ]
         },
         narration: {
-          beginner: '现在四个基团挤成了一个拥挤的四面体！直接推走羟基太费劲了，于是发生神奇的“换帽子”：把乙醇氧多余的氢转给乙酸原本的羟基，把它伪装成一个现成的水分子！',
-          highschool: '第三步质子转移：四面体中间体里，正电荷上的质子从乙醇氧转移到乙酸原本的 –OH 上，把极差离去基团 –OH 巧妙转化为优良离去基团 –OH₂⁺。',
-          pro: '在质子性溶剂介导下，四面体中间体发生快速分子间质子穿梭：将质子由醇氧转至酰基原本的 –OH，把热力学难离去的氢氧根转化为中性优良离去基 –OH₂⁺。'
+          beginner: '现在四个基团挤成了一个拥挤的四面体！直接推走羟基太费劲了，于是发生神奇的“换帽子”：把乙醇氧多余的氢转给乙酸原本的羟基，先让它变成带正电的 –OH₂⁺，下一步断键时就能变成中性的水分子轻松下车！',
+          highschool: '第三步质子转移：四面体中间体里，质子从带正电的乙醇氧转移到乙酸原本的 –OH 上，先把极差离去基团 –OH 质子化为带正电的 –OH₂⁺，使下一步 C–O 键断裂后能以中性水分子 H₂O 顺利离去。',
+          pro: '在质子性溶剂介导下，四面体中间体发生快速分子间质子穿梭：先将热力学难离去的 –OH 质子化为带正电的优良离去基团 –OH₂⁺，使其随后在 C–O 键断裂时以中性 H₂O 分子离去。'
         },
         checkpoint: null
       },
@@ -866,13 +866,13 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'me', el: 'R', x: 240, y: 214, label: 'CH₃', zhLabel: '甲基', charge: '', partial: '', lonePairs: [], role: '乙酸甲基', hint: '准备恢复平面构型。', hands: 1, opacity: 1 },
-            { id: 'c1', el: 'C', x: 356, y: 214, label: 'C', zhLabel: '酰基碳', charge: '', partial: '', lonePairs: [], role: '正在坍塌的中心碳', hint: '上方双键重新压下来，顺势把下方整团水分子 H₂O 推下车！', hands: 4, opacity: 1 },
-            { id: 'o1', el: 'O', x: 356, y: 116, label: 'O', zhLabel: '回流氧', charge: '', partial: '', lonePairs: ['left'], role: '重建双键的氧', hint: '用孤对电子往下倒，强力重建稳固的 C=O 双键！', hands: 2, opacity: 1 },
+            { id: 'c1', el: 'C', x: 356, y: 214, label: 'C', zhLabel: '酰基碳', charge: '', partial: '', lonePairs: [], role: '正在坍塌的中心碳', hint: '上方双键重新压下来，顺势使 C–O 键断裂，将 –OH₂⁺ 以中性水分子 H₂O 推出！', hands: 4, opacity: 1 },
+            { id: 'o1', el: 'O', x: 356, y: 116, label: 'O', zhLabel: '回流氧', charge: '', partial: '', lonePairs: ['left', 'top-right'], role: '重建双键的氧', hint: '中性羟基氧带 2 对孤对电子，其中 1 对往下回流强力重建稳固的 C=O 双键！', hands: 2, opacity: 1 },
             { id: 'hc', el: 'H', x: 274, y: 98, label: 'H', zhLabel: '催化质子', charge: '', partial: '', lonePairs: [], role: '待归还催化剂', hint: 'C=O 重建后，这颗催化质子将立刻脱离回归溶液。', hands: 1, opacity: 1 },
-            { id: 'o2', el: 'O', x: 436, y: 298, label: 'O', zhLabel: '水分子氧', charge: '+', partial: '', lonePairs: [], role: '优良离去基团 –OH₂⁺', hint: '看清楚！这颗带着琥珀光环、正作为水分子离去的氧，原本就是乙酸的羟基氧！', hands: 3, opacity: 1, highlight: '#D97706' },
+            { id: 'o2', el: 'O', x: 436, y: 298, label: 'O', zhLabel: '质子化羟基氧', charge: '+', partial: '', lonePairs: ['bottom-left'], role: '带正电优良离去基团 –OH₂⁺', hint: '看清楚！它尚连在碳上时为带 +1 电荷的 –OH₂⁺（3 键 + 1 对孤对电子）；C–O 键断裂获得电子对后，即以中性 H₂O 离去，这颗氧原本就是乙酸的羟基氧！', hands: 3, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 512, y: 326, label: 'H', zhLabel: '原酸氢', charge: '', partial: '', lonePairs: [], role: '水分子氢1', hint: '来自乙酸羟基的氢。', hands: 1, opacity: 1 },
             { id: 'h3', el: 'H', x: 522, y: 262, label: 'H', zhLabel: '原醇氢', charge: '', partial: '', lonePairs: [], role: '水分子氢2', hint: '来自乙醇羟基的氢！', hands: 1, opacity: 1 },
-            { id: 'o3', el: 'O', x: 478, y: 178, label: 'O', zhLabel: '酯氧(醇来)', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '留在酯里的乙醇氧', hint: '已经变成电中性 –OC₂H₅，安稳留在乙酸乙酯分子中！', hands: 2, opacity: 1 },
+            { id: 'o3', el: 'O', x: 478, y: 178, label: 'O', zhLabel: '酯氧(醇来)', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '留在酯里的乙醇氧', hint: '已经变成电中性 –OC₂H₅（2 键 + 2 对孤对电子），安稳留在乙酸乙酯分子中！', hands: 2, opacity: 1 },
             { id: 'et', el: 'R', x: 584, y: 150, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '酯的乙基', hint: '与乙醇氧一起留在乙酸乙酯里。', hands: 1, opacity: 1 }
           ],
           bonds: [
@@ -886,19 +886,19 @@ export const MECHANISMS_PART2 = [
             { id: 'b-et-o3', from: 'et', to: 'o3', order: 1, style: 'solid', highlight: false }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第4步 消除脱水：脱去的 H₂O 里，氧来自乙酸的 –OH，氢来自乙醇！', tone: 'accent' },
+            { x: 380, y: 28, text: '第4步 消除脱水：C–O 断裂后 –OH₂⁺ 以中性 H₂O 离去（氧来自乙酸，氢来自乙醇）！', tone: 'accent' },
             { x: 158, y: 342, text: '“酸脱羟基，醇脱氢”\n用 ¹⁸O 同位素示踪已完全证实！', tone: 'warn' }
           ],
           arrows: [
             { id: 'arr-est-6', type: 'full', from: { atomId: 'o1', offset: [-20, 8] }, to: { bondId: 'b-c1-o1', offset: [-8, 0] }, bend: 46, label: '① 回流重建 C=O', delay: 0 },
-            { id: 'arr-est-7', type: 'full', from: { bondId: 'b-c1-o2', offset: [-8, 4] }, to: { atomId: 'o2', offset: [-22, -2] }, bend: 58, label: '② 踢出 H₂O', delay: 180 }
+            { id: 'arr-est-7', type: 'full', from: { bondId: 'b-c1-o2', offset: [-8, 4] }, to: { atomId: 'o2', offset: [-22, -2] }, bend: 58, label: '② 断键离去 H₂O', delay: 180 }
           ],
           halos: []
         },
         narration: {
-          beginner: '最激动人心的瞬间到了！头顶氧原子把电子倒回来重新拼出双键，顺势把底下整团水分子一脚推下车！你看那颗带光环的氧本来就是乙酸的，彻底明白酸脱羟基醇脱氢了吧！',
-          highschool: '第四步四面体坍塌脱水：上方羟基氧的孤对电子回流重建 C=O 双键，将整团 H₂O 作为离去基团推出。清晰可见，脱去的水中氧原子来自乙酸羟基，乙醇只脱去了氢！',
-          pro: '四面体中间体坍塌（消除步）：羟基孤对电子回流重构强 C=O π键，顺势将中性 H₂O 逐出。这从机理上严谨阐明了 ¹⁸O 同位素标记所证实的“酰氧键断裂（酸脱羟基）”。'
+          beginner: '最激动人心的瞬间到了！头顶氧原子把电子倒回来重新拼出双键，碳氧键一断，下面带正电的 –OH₂⁺ 拿到电子对后，立刻以中性水分子的身份一脚下车！你看那颗带光环的氧本来就是乙酸的，彻底明白酸脱羟基醇脱氢了吧！',
+          highschool: '第四步四面体坍塌脱水：上方羟基氧的孤对电子回流重建 C=O 双键，使 C–O 键异裂，带正电的 –OH₂⁺ 带着成键电子对以中性 H₂O 分子离去。清晰可见，脱去的水中氧原子来自乙酸羟基，乙醇只脱去了氢！',
+          pro: '四面体中间体坍塌（消除步）：羟基孤对电子回流重构强 C=O π键，驱动 C–O 键异裂，使带正电的质子化羟基 –OH₂⁺ 以中性 H₂O 分子离去。这从机理上严谨阐明了 ¹⁸O 同位素标记所证实的“酰氧键断裂（酸脱羟基）”。'
         },
         checkpoint: {
           id: 'cp-est-2',
@@ -913,10 +913,10 @@ export const MECHANISMS_PART2 = [
           correctChoiceId: 'b',
           hints: [
             '盯紧动画里那颗带着琥珀光环、在第 4 步变成水分子被踢下车的氧原子！',
-            '回顾第 1 步和第 2 步：乙醇用自己的氧牵住了乙酸碳并留在了酯里，而乙酸原来的 –OH 接过质子变成了 –OH₂⁺ 离去。',
+            '回顾第 1 步和第 2 步：乙醇用自己的氧牵住了乙酸碳并留在了酯里，而乙酸原来的 –OH 接过质子变成了 –OH₂⁺，断键后以中性 H₂O 离去。',
             '水里的氧来自乙酸的羟基，乙醇只贡献了质子 H⁺，也就是“酸脱羟基、醇脱氢”，选 B！'
           ],
-          successText: '彻底通透！再也不用死背“酸脱羟基醇脱氢”啦——你亲眼看到了乙酸羟基如何伪装成水分子离去！'
+          successText: '彻底通透！再也不用死背“酸脱羟基醇脱氢”啦——你亲眼看到了乙酸羟基如何先质子化为 –OH₂⁺、再以中性 H₂O 离去！'
         }
       },
       {
@@ -932,7 +932,7 @@ export const MECHANISMS_PART2 = [
             { id: 'o1', el: 'O', x: 284, y: 118, label: 'O', zhLabel: '羰基氧', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '酯羰基氧', hint: '稳固的 C=O 双键已经重建完成。', hands: 2, opacity: 1 },
             { id: 'o3', el: 'O', x: 398, y: 218, label: 'O', zhLabel: '来自乙醇的 O', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '酯烷氧基氧', hint: '这颗来自乙醇的氧稳稳留在乙酸乙酯分子中（若用 ¹⁸O 标记乙醇，¹⁸O 全在这里！）。', hands: 2, opacity: 1 },
             { id: 'et', el: 'R', x: 508, y: 218, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '酯乙基端', hint: '共同构成带着水果清香的乙酸乙酯 CH₃COOC₂H₅！', hands: 1, opacity: 1 },
-            { id: 'o2', el: 'O', x: 604, y: 290, label: 'O', zhLabel: '来自乙酸的 O', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '产物水分子氧', hint: '来自乙酸羟基的氧，带着两颗氢作为水分子 H₂O 离开！', hands: 2, opacity: 1, highlight: '#D97706' },
+            { id: 'o2', el: 'O', x: 604, y: 290, label: 'O', zhLabel: '来自乙酸的 O', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '产物水分子氧', hint: '来自乙酸羟基的氧，带着两颗氢作为中性水分子 H₂O 离开！', hands: 2, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 552, y: 326, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子氢', hint: '原乙酸羟基上的氢。', hands: 1, opacity: 1 },
             { id: 'h3', el: 'H', x: 656, y: 326, label: 'H', charge: '', partial: '', lonePairs: [], role: '水分子氢', hint: '原乙醇羟基上的氢。', hands: 1, opacity: 1 }
           ],
@@ -947,7 +947,7 @@ export const MECHANISMS_PART2 = [
           annotations: [
             { x: 380, y: 28, text: '酯化完成：得到水果香乙酸乙酯 CH₃COOC₂H₅ + H₂O，催化 H⁺ 归还！', tone: 'success' },
             { x: 604, y: 230, text: '产物 H₂O\n(O 来自乙酸)', tone: 'warn' },
-            { x: 340, y: 368, text: '每一步皆可逆：浓硫酸同时吸水，拉动化学平衡向生成酯移动！', tone: 'info' }
+            { x: 340, y: 368, text: '每一步皆可逆：本例用浓硫酸还可吸水，拉动化学平衡向生成酯移动！', tone: 'info' }
           ],
           arrows: [],
           halos: [
@@ -955,8 +955,8 @@ export const MECHANISMS_PART2 = [
           ]
         },
         narration: {
-          beginner: '最后摘掉头顶借来的催化小氢离子，充满水果清香的乙酸乙酯和清水就诞生啦！因为每一步都能倒着走，实验室里浓硫酸还能顺手吸走水分，帮我们多产一些酯！',
-          highschool: '第五步脱去催化质子 H⁺ 归还浓硫酸，得到带有水果香味的乙酸乙酯与水。因为反应物与产物能量相近，酯化是典型可逆反应，吸水或加过量醇可提高产率。',
+          beginner: '最后摘掉头顶借来的催化小氢离子，充满水果清香的乙酸乙酯和清水就诞生啦！因为每一步都能倒着走，实验室里用浓硫酸还能顺手吸走水分，帮我们多产一些酯！',
+          highschool: '第五步脱去催化质子 H⁺ 归还酸催化剂，得到带有水果香味的乙酸乙酯与水。因为反应物与产物能量相近，酯化是典型可逆反应，吸水或加过量醇可提高产率。',
           pro: '质子化酯脱质子再生 H⁺ 催化剂，完成亲核酰基取代循环。由于 ΔG° ≈ 0，费歇尔酯化呈高度可逆性，工业与实验常借分水器移去 H₂O 或过量醇依勒夏特列原理驱动正向移动。'
         },
         checkpoint: null
@@ -965,12 +965,12 @@ export const MECHANISMS_PART2 = [
     quiz: [
       {
         id: 'q-est-1',
-        question: '若用同位素 ¹⁸O 标记乙醇（C₂H₅¹⁸OH）与普通乙酸（CH₃COOH）在浓硫酸催化下发生酯化反应，¹⁸O 会出现在哪里？',
+        question: '若用同位素 ¹⁸O 标记乙醇（C₂H₅¹⁸OH）与普通乙酸（CH₃COOH）在酸催化下发生酯化反应，¹⁸O 会出现在哪里？',
         options: [
           '全部出现在产物水（H₂¹⁸O）中',
           '全部出现在产物乙酸乙酯（CH₃CO¹⁸OC₂H₅）中',
           '一半在水里，一半在乙酸乙酯里',
-          '全部进入浓硫酸里'
+          '全部进入催化剂里'
         ],
         correctIndex: 1,
         hints: [
@@ -983,17 +983,17 @@ export const MECHANISMS_PART2 = [
         id: 'q-est-2',
         question: '在费歇尔酯化机理中，第三步“质子转移（换帽子）”的核心作用是什么？',
         options: [
-          '把难离开的 –OH 转化为极易离去的优良离去基团 –OH₂⁺（水分子）',
+          '先将难离去的 –OH 质子化为带正电的 –OH₂⁺，使其在 C–O 键断裂后以中性 H₂O 分子离去',
           '把碳碳单键变成碳碳三键',
-          '中和浓硫酸让反应立刻停止',
+          '中和酸催化剂让反应立刻停止',
           '把乙酸乙酯重新分解成甲烷'
         ],
         correctIndex: 0,
         hints: [
-          'OH⁻ 是强碱，很难直接自己带电子离开；但中性水分子 H₂O 非常稳定！',
-          '给乙酸原本的 –OH 戴上一颗质子变成 –OH₂⁺，就可以整团踢出 H₂O。'
+          'OH⁻ 是强碱，很难直接带电子离开；但 C–O 键断裂后离去的中性水分子 H₂O 非常稳定！',
+          '给乙酸原本的 –OH 戴上一颗质子变成带正电的 –OH₂⁺，断键后就能以中性 H₂O 离去。'
         ],
-        explanation: '氢氧根（OH⁻）是极差的离去基团，通过质子转移将 –OH 转化为 –OH₂⁺ 后，它就能以非常稳定的中性水分子 H₂O 形式顺利离去。'
+        explanation: '氢氧根（OH⁻）是极差的离去基团；通过质子转移先将 –OH 质子化为带正电的 –OH₂⁺，随后 C–O 键断裂时电子对归氧原子，即可作为稳定的中性水分子 H₂O 顺利离去。'
       },
       {
         id: 'q-est-3',
@@ -1046,13 +1046,13 @@ export const MECHANISMS_PART2 = [
     duration: '5 分钟',
     hasBlocksLab: false,
     summary: {
-      beginner: '苯环像一座拥有环形超级护盾的稳固城堡！用催化剂造出超级强敌撞破一角后，城堡宁可扔掉一颗小氢离子，也要火速把护盾修好！',
-      highschool: '以苯与液溴的铁催化溴代为例，分 5 步看懂超级亲电体 Br⁺ 生成、σ-络合物正电荷离域、去质子恢复芳香护盾以及苯环“易取代、难加成”的根本原因。',
-      pro: '深度剖析芳香亲电取代（SEAr）：路易斯酸 FeBr₃ 极化活化 Br₂、决速步打破芳香性形成共振稳定的 Wheland 芳鎓 σ-络合物、快速去质子恢复 6π 芳香性与催化剂再生。'
+      beginner: '苯环像一座拥有环形超级护盾的稳固城堡！用催化剂 FeBr₃ 极化活化溴分子，造出强亲电物种撞破一角后，城堡宁可扔掉一颗小氢离子，也要火速把护盾修好！',
+      highschool: '以苯与液溴的铁催化溴代为例，分 5 步看懂 Br₂ 极化活化（图中简写为强亲电体 Br⁺）、σ-络合物 5 碳共轭与 C2/C4/C6 正电荷分布、去质子恢复芳香护盾及苯环“易取代、难加成”的原因。',
+      pro: '深度剖析芳香亲电取代（SEAr）：路易斯酸 FeBr₃ 极化活化 Br₂、决速步打破芳香性形成 5 碳 4π 共轭的 Wheland 芳鎓 σ-络合物、快速去质子恢复 6π 芳香性与催化剂再生。'
     },
     keyTakeaways: [
-      '苯环的 6π 芳香性极其稳定，普通 Br₂ 攻不动；必须由路易斯酸 FeBr₃ 极化制造强亲电体 Br⁺ 才能突破护盾。',
-      '亲电进攻（决速步）暂时破坏芳香性生成 σ-络合物，正电荷在剩余 5 个碳上（尤其是邻、对位）离域分摊。',
+      '苯环的 6π 芳香性极其稳定，普通 Br₂ 攻不动；需由路易斯酸 FeBr₃ 使 Br₂ 极化形成强亲电物种（教学图中简写为 Br⁺）才能突破护盾。',
+      '亲电进攻（决速步）使 C1 转为 sp³ 中心，其余 5 个 sp² 碳构成含 4 个 π 电子的共轭片段；三个主要共振极限式的形式正电荷分别在 C2、C4、C6（共振同时离域，并非轮流切换）。',
       '第二步去质子化让 C–H 键电子倒回苯环，瞬间重建高稳定性芳香护盾——这正是苯环“易取代、难加成”的终极秘密！'
     ],
     energyProfile: {
@@ -1069,14 +1069,14 @@ export const MECHANISMS_PART2 = [
     scene3d: {
       id: 'sear',
       title: '苯环平面 → σ-络合物四面体凸起 → 恢复平面 3D 演示',
-      caption: '拖动旋转，看 Br⁺ 进攻使 C1 暂时凸出苯环平面，去质子后立刻弹回完美平面',
+      caption: '拖动旋转，看亲电物种（简写为 Br⁺）进攻使 C1 凸出成 sp³，其余 5 个 sp² 碳维持 4π 共轭，去质子后弹回完美平面',
       stepProgressMap: [0.0, 0.25, 0.55, 0.8, 1.0]
     },
     steps: [
       {
         id: 'sear-s1',
-        title: '催化剂 FeBr₃ 制造超级亲电体 Br⁺',
-        titleEn: 'Lewis Acid Catalyst Generates Strong Electrophile Br⁺',
+        title: '催化剂 FeBr₃ 极化活化 Br₂（简写为强亲电体 Br⁺）',
+        titleEn: 'Lewis Acid Catalyst Polarizes Br₂ (Active Electrophile)',
         energyX: 10,
         stage: {
           atoms: [
@@ -1087,9 +1087,9 @@ export const MECHANISMS_PART2 = [
             { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '共轭大 π 键成员。', hands: 4, opacity: 1 },
             { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '共轭大 π 键成员。', hands: 4, opacity: 1 },
             { id: 'h1', el: 'H', x: 404, y: 214, label: 'H', zhLabel: '环上氢', charge: '', partial: '', lonePairs: [], role: '待取代氢原子', hint: '连在苯环 C1 上，其余 5 颗等价氢为画面清爽已省略。', hands: 1, opacity: 1 },
-            { id: 'br1', el: 'Br', x: 482, y: 152, label: 'Br', zhLabel: '极化溴', charge: '', partial: 'δ+', lonePairs: ['top-right', 'left'], role: '即将诞生的 Br⁺', hint: '右侧溴被 FeBr₃ 拽走电子后，这颗左侧溴变得极度缺电子！', hands: 1, opacity: 1 },
-            { id: 'br2', el: 'Br', x: 566, y: 152, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['top', 'bottom'], role: '被拉拢的溴', hint: '伸出孤对电子与缺电子的 FeBr₃ 结合，拉断 Br–Br 键。', hands: 1, opacity: 1 },
-            { id: 'fe', el: 'Fe', x: 614, y: 256, label: 'FeBr₃', zhLabel: '催化剂', charge: '', partial: '', lonePairs: [], role: '路易斯酸催化剂', hint: '像一把强力磁铁扳手，专门拉住 Br₂ 一端帮我们制造超级亲电体 Br⁺！', hands: 3, opacity: 1 }
+            { id: 'br1', el: 'Br', x: 482, y: 152, label: 'Br', zhLabel: '极化溴', charge: '', partial: 'δ+', lonePairs: ['top', 'left', 'bottom'], role: '强亲电端（简写为 Br⁺）', hint: '成单键中性溴带 3 对孤对电子；右侧溴与 FeBr₃ 配位拉电子后，这颗左侧溴变得极度缺电子！', hands: 1, opacity: 1 },
+            { id: 'br2', el: 'Br', x: 566, y: 152, label: 'Br', charge: '', partial: 'δ-', lonePairs: ['top', 'right', 'bottom'], role: '配位极化溴', hint: '成单键带 3 对孤对电子，伸出一对孤对电子与缺电子的 FeBr₃ 配位，使 Br–Br 键高度极化。', hands: 1, opacity: 1 },
+            { id: 'fe', el: 'Fe', x: 614, y: 256, label: 'FeBr₃', zhLabel: '催化剂', charge: '', partial: '', lonePairs: [], role: '路易斯酸催化剂', hint: '像一把强力磁铁扳手，与 Br₂ 配位极化形成强亲电物种（图中简写为 Br⁺）！', hands: 3, opacity: 1 }
           ],
           bonds: [
             { id: 'b-c1-c2', from: 'c1', to: 'c2', order: 'aromatic', style: 'aromatic', highlight: false },
@@ -1102,40 +1102,40 @@ export const MECHANISMS_PART2 = [
             { id: 'b-br1-br2', from: 'br1', to: 'br2', order: 1, style: 'solid', highlight: true }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第1步 活化溴分子：苯环护盾太稳，靠 FeBr₃ 掰开 Br₂ 制造超级亲电体 Br⁺', tone: 'info' },
+            { x: 380, y: 28, text: '第1步 活化溴分子：FeBr₃ 使 Br₂ 极化形成强亲电物种（教学图中简写为 Br⁺）', tone: 'info' },
             { x: 258, y: 376, text: '芳香大 π键护盾\n极其稳定，普通 Br₂ 攻不动', tone: 'success' }
           ],
           arrows: [
-            { id: 'arr-sear-1', type: 'full', from: { atomId: 'br2', offset: [18, 12] }, to: { atomId: 'fe', offset: [4, -24] }, bend: -28, label: '① 催化剂拉拢 Br', delay: 0 },
-            { id: 'arr-sear-2', type: 'full', from: { bondId: 'b-br1-br2', offset: [0, -6] }, to: { atomId: 'br2', offset: [-10, -20] }, bend: -34, label: '② 异裂暴露 Br⁺', delay: 180 }
+            { id: 'arr-sear-1', type: 'full', from: { atomId: 'br2', offset: [18, 12] }, to: { atomId: 'fe', offset: [4, -24] }, bend: -28, label: '① 催化剂配位极化', delay: 0 },
+            { id: 'arr-sear-2', type: 'full', from: { bondId: 'b-br1-br2', offset: [0, -6] }, to: { atomId: 'br2', offset: [-10, -20] }, bend: -34, label: '② 极化活化（简写 Br⁺）', delay: 180 }
           ],
           halos: [
             { x: 258, y: 214, r: 50, color: '#0F766E', opacity: 0.14, dashed: true, label: '' }
           ]
         },
         narration: {
-          beginner: '左边的苯环像一座套着环形超级护盾的城堡，普通的溴分子根本敲不动它！于是请来三溴化铁当大扳手，硬把溴分子掰开，造出一颗饿极了的带正电溴离子！',
-          highschool: '第一步制造超级亲电体：因为苯环芳香性极稳，普通 Br₂ 无法进攻。催化剂 FeBr₃ 极化并夺走一端 Br⁻，产生强亲电试剂 Br⁺ 与配离子 FeBr₄⁻。',
-          pro: '苯环具有约 150 kJ/mol 的芳香稳定化能，非极性 Br₂ 亲电性不足。路易斯酸 FeBr₃ 配位极化 Br–Br 键，形成高活性亲电体 Br⁺（或强极化络合物 Br⁺–Br–FeBr₃⁻）。'
+          beginner: '左边的苯环像一座套着环形超级护盾的城堡，普通的溴分子根本敲不动它！于是请来三溴化铁当帮手，把溴分子拉得极度不平衡，形成超级缺电子的强亲电物种，在教学图里我们把它简写成带正电的溴正离子！',
+          highschool: '第一步活化溴分子：因为苯环芳香性极稳，普通 Br₂ 无法进攻。催化剂 FeBr₃ 使 Br₂ 高度极化，形成更强的亲电物种（图中简写为 Br⁺，伴随配离子 FeBr₄⁻）。',
+          pro: '苯环具有约 150 kJ/mol 的芳香稳定化能，非极性 Br₂ 亲电性不足。路易斯酸 FeBr₃ 配位极化 Br–Br 键，形成高活性强极化络合物 Brδ⁺–Br–FeBr₃δ⁻（机理示意中常简写为活性亲电体 Br⁺，而非溶液中存在大量游离 Br⁺）。'
         },
         checkpoint: null
       },
       {
         id: 'sear-s2',
-        title: '苯环 π 电子进攻 Br⁺（决速步）',
+        title: '苯环 π 电子进攻活化溴（简写 Br⁺，决速步）',
         titleEn: 'Electrophilic Attack on Benzene Ring (RDS)',
         energyX: 34,
         stage: {
           atoms: [
-            { id: 'c1', el: 'C', x: 334, y: 214, label: 'C', zhLabel: 'C1 碳', charge: '', partial: '', lonePairs: [], role: '成键位点', hint: 'C1=C2 处的 π键正把电子对送向 Br⁺，即将在 C1 上形成 C–Br 新键。', hands: 4, opacity: 1 },
-            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '相邻碳', hint: 'π键电子送给 C1–Br 后，这颗 C2 将暂时少一对电子而带正电。', hands: 4, opacity: 1 },
+            { id: 'c1', el: 'C', x: 334, y: 214, label: 'C', zhLabel: 'C1 碳', charge: '', partial: '', lonePairs: [], role: '成键位点', hint: 'C1=C2 处的 π键正把电子对送向活化亲电体，即将在 C1 上形成 C–Br 新键。', hands: 4, opacity: 1 },
+            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '相邻碳', hint: 'π键电子送给 C1–Br 后，剩余 5 个 sp² 碳组成 4π 共轭片段，主要正电荷分布在 C2、C4、C6。', hands: 4, opacity: 1 },
             { id: 'c3', el: 'C', x: 220, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '用凯库勒交替双键清晰展示 π 电子流动。', hands: 4, opacity: 1 },
-            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '稍后一起分担环上的正电荷。', hands: 4, opacity: 1 },
-            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '维持环骨架完整。', hands: 4, opacity: 1 },
-            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '稍后一起分担环上的正电荷。', hands: 4, opacity: 1 },
-            { id: 'h1', el: 'H', x: 406, y: 236, label: 'H', zhLabel: '环上氢', charge: '', partial: '', lonePairs: [], role: '暂时让位的氢', hint: '随着 Br⁺ 扑来，这颗氢被缓缓挤向下方。', hands: 1, opacity: 1 },
-            { id: 'br1', el: 'Br', x: 438, y: 140, label: 'Br', zhLabel: '强亲电体', charge: '+', partial: '', lonePairs: ['top-left', 'right'], role: '超级亲电试剂 Br⁺', hint: '极度缺电子的强敌，迫使苯环交出一对 π 电子与它成键！', hands: 0, opacity: 1 },
-            { id: 'br2', el: 'Br', x: 548, y: 266, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '配离子溴', hint: '与 FeBr₃ 结合成 [FeBr₄]⁻，稍后负责来拔走 H⁺。', hands: 1, opacity: 1 },
+            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '稍后在共振杂化体中承担主要正电荷位点之一（对位 C4）。', hands: 4, opacity: 1 },
+            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '参与 5 碳 4π 共轭片段。', hands: 4, opacity: 1 },
+            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '稍后在共振杂化体中承担主要正电荷位点之一（邻位 C6）。', hands: 4, opacity: 1 },
+            { id: 'h1', el: 'H', x: 406, y: 236, label: 'H', zhLabel: '环上氢', charge: '', partial: '', lonePairs: [], role: '暂时让位的氢', hint: '随着亲电溴扑来，这颗氢被缓缓挤向下方。', hands: 1, opacity: 1 },
+            { id: 'br1', el: 'Br', x: 438, y: 140, label: 'Br', zhLabel: '简写 Br⁺', charge: '+', partial: '', lonePairs: ['top-left', 'right', 'bottom'], role: '强亲电物种（简写为 Br⁺）', hint: '教学中将强极化溴简写为带 3 对孤对电子与空轨道的 Br⁺（6 价电子，形式电荷 +1），迫使苯环交出一对 π 电子！', hands: 0, opacity: 1 },
+            { id: 'br2', el: 'Br', x: 548, y: 266, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'left', 'bottom'], role: '配离子溴', hint: '带 3 对孤对电子与 1 根 Br–Fe 键，与 FeBr₃ 构成 [FeBr₄]⁻（图中 FeBr₃ 简写其余 3 颗溴配体），稍后负责拔走 H⁺。', hands: 1, opacity: 1 },
             { id: 'fe', el: 'Fe', x: 634, y: 266, label: 'FeBr₃', zhLabel: 'FeBr₄⁻', charge: '-', partial: '', lonePairs: [], role: '负电配离子中心', hint: '暂时托管着那颗带负电的溴离子，等待收尾。', hands: 4, opacity: 1 }
           ],
           bonds: [
@@ -1149,7 +1149,7 @@ export const MECHANISMS_PART2 = [
             { id: 'b-br2-fe', from: 'br2', to: 'fe', order: 1, style: 'solid', highlight: false }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第2步 亲电进攻（决速步）：苯环交出一对 π 电子连接 Br⁺，护盾暂时破损', tone: 'accent' },
+            { x: 380, y: 28, text: '第2步 亲电进攻（决速步）：苯环交出一对 π 电子连接活化溴（简写 Br⁺），护盾暂时破损', tone: 'accent' },
             { x: 590, y: 332, text: '生成配离子 [FeBr₄]⁻\n在一旁等待收尾', tone: 'info' }
           ],
           arrows: [
@@ -1158,16 +1158,16 @@ export const MECHANISMS_PART2 = [
           halos: []
         },
         narration: {
-          beginner: '超级强敌 Br⁺ 逼近城堡！苯环不得不从护盾里抽出一对电子去跟它拉手。这一步打破了最舒服的环形护盾，需要翻越全过程最高的一座能量大山！',
-          highschool: '第二步亲电进攻是整个反应的决速步：苯环的 π 电子对用弯箭头进攻亲电试剂 Br⁺，在 C1 上形成新 C–Br 共价键，此时 C1 变为 sp³，芳香性暂时被破坏。',
-          pro: '决速步中，苯环的离域 π 电子云亲核进攻强亲电体 Br⁺，破坏闭壳层 6π 芳香体系并生成新的 C–Br σ 键，活化能最高，直接决定整体取代反应速率。'
+          beginner: '极度缺电子的亲电溴逼近城堡！苯环不得不从护盾里抽出一对电子去跟它拉手。这一步打破了最舒服的环形护盾，需要翻越全过程最高的一座能量大山！',
+          highschool: '第二步亲电进攻是整个反应的决速步：苯环的 π 电子对用弯箭头进攻活化后的亲电溴（图中简写为 Br⁺），在 C1 上形成新 C–Br 共价键，此时 C1 变为 sp³，芳香性暂时被破坏。',
+          pro: '决速步中，苯环的离域 π 电子云亲核进攻强极化亲电溴（简写为 Br⁺），破坏闭壳层 6π 芳香体系并生成新的 C–Br σ 键，活化能最高，直接决定整体取代反应速率。'
         },
         checkpoint: {
           id: 'cp-sear-1',
           type: 'choice',
           prompt: '乙烯在室温下就能迅速使溴水褪色，为什么苯与液溴反应却必须加入 FeBr₃ 催化剂？',
           choices: [
-            { id: 'a', text: '苯环具有极稳的芳香性，普通 Br₂ 亲电性不够，需 FeBr₃ 制造强亲电体 Br⁺ 才能打破护盾' },
+            { id: 'a', text: '苯环具有极稳的芳香性，普通 Br₂ 亲电性不够，需 FeBr₃ 使 Br₂ 极化形成强亲电物种（简写为 Br⁺）才能突破护盾' },
             { id: 'b', text: '苯环里根本没有 π 电子，必须由 FeBr₃ 送电子给苯环' },
             { id: 'c', text: 'FeBr₃ 能把苯环彻底剪开变成链状己烷' },
             { id: 'd', text: '液溴在室温下是固体，加 FeBr₃ 只是为了助熔' }
@@ -1175,44 +1175,44 @@ export const MECHANISMS_PART2 = [
           correctChoiceId: 'a',
           hints: [
             '想想苯环的外号“超级护盾城堡”：它比普通烯烃双键稳定得多，活化能极高。',
-            '回顾第 1 步动画：催化剂 FeBr₃ 把中性的 Br–Br 拉扯异裂，造出了什么更厉害的物种？',
-            '必须先用 FeBr₃ 制造强亲电体 Br⁺ 才能打破苯环的芳香护盾，因此选 A！'
+            '回顾第 1 步动画：催化剂 FeBr₃ 与中性的 Br–Br 配位极化，造出了什么更强的亲电物种？',
+            '必须先用 FeBr₃ 极化 Br₂ 形成强亲电物种（图中简写为 Br⁺）才能打破苯环的芳香护盾！'
           ],
-          successText: '完全掌握！芳香稳定性让苯环很“高冷”，必须靠 FeBr₃ 把普通 Br₂ 升级成超级亲电体 Br⁺ 才能开工！'
+          successText: '完全掌握！芳香稳定性让苯环很“高冷”，必须靠 FeBr₃ 极化活化 Br₂（教学简写为 Br⁺）才能开工！'
         }
       },
       {
         id: 'sear-s3',
-        title: 'σ-络合物：正电荷在 5 个碳上离域分摊',
-        titleEn: 'σ-Complex (Arenium Carbocation Intermediate)',
+        title: 'σ-络合物：5 碳 4π 共轭片段与 C2/C4/C6 正电荷分布',
+        titleEn: 'σ-Complex: 5-Carbon 4π Conjugation & C2/C4/C6 Positive Charge',
         energyX: 56,
         stage: {
           atoms: [
-            { id: 'c1', el: 'C', x: 334, y: 214, label: 'C', zhLabel: 'sp³ 缺口碳', charge: '', partial: '', lonePairs: [], role: '四面体缺口碳', hint: '同时连着 Br 和 H 成为 sp³ 四面体，把芳香护盾硬生生撞开了一个缺口！', hands: 4, opacity: 1 },
-            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', zhLabel: '邻位正电', charge: '+', partial: '', lonePairs: [], role: '正电荷离域中心', hint: '通过共振与 C4（对位）、C6（邻位）共同分摊这份缺电子压力。', hands: 3, opacity: 1 },
-            { id: 'c3', el: 'C', x: 220, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '共轭碳', hint: '参与 5 碳共轭体系。', hands: 4, opacity: 1 },
-            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', zhLabel: '对位分摊', charge: '', partial: 'δ+', lonePairs: [], role: '对位分摊碳', hint: '正电荷可通过共轭离域到对位 C4，稍微缓和能量压力！', hands: 4, opacity: 1 },
-            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '共轭碳', hint: '参与 5 碳共轭体系。', hands: 4, opacity: 1 },
-            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', zhLabel: '邻位分摊', charge: '', partial: 'δ+', lonePairs: [], role: '邻位分摊碳', hint: '正电荷也离域到另一个邻位 C6，但整体仍不如完整苯环稳定！', hands: 4, opacity: 1 },
-            { id: 'br1', el: 'Br', x: 414, y: 144, label: 'Br', zhLabel: '新连溴', charge: '', partial: '', lonePairs: ['top', 'right'], role: '已接入环上的溴', hint: '以楔形实键连在 C1 上，已成功上车！', hands: 1, opacity: 1 },
+            { id: 'c1', el: 'C', x: 334, y: 214, label: 'C', zhLabel: 'sp³ 缺口碳', charge: '', partial: '', lonePairs: [], role: '四面体缺口碳', hint: '同时连着 Br 和 H 成为 sp³ 四面体，把 6π 闭合芳香环硬生生撞开了一个缺口！', hands: 4, opacity: 1 },
+            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', zhLabel: 'C2 邻位 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体邻位正电中心', hint: '5 个 sp² 碳组成含 4 个 π 电子的共轭片段；三个主要共振极限式把形式正电荷分别写在 C2、C4、C6，本图以共振杂化体统一用 δ+ 表示。', hands: 4, opacity: 1 },
+            { id: 'c3', el: 'C', x: 220, y: 148, label: 'C', zhLabel: 'C3 共轭碳', charge: '', partial: '', lonePairs: [], role: '5 碳 4π 共轭碳', hint: '参与剩余 5 个 sp² 碳的 4π 电子共轭片段，但三个主要共振极限式的形式正电荷不在 C3（间位）上。', hands: 4, opacity: 1 },
+            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', zhLabel: 'C4 对位 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体对位正电中心', hint: '三个主要共振极限式之一将形式正电荷写在对位 C4；真实分子是同时离域的共振杂化体，而非按时间轮流切换。', hands: 4, opacity: 1 },
+            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', zhLabel: 'C5 共轭碳', charge: '', partial: '', lonePairs: [], role: '5 碳 4π 共轭碳', hint: '参与剩余 5 个 sp² 碳的 4π 电子共轭片段，主要共振极限式的形式正电荷不在 C5（间位）上。', hands: 4, opacity: 1 },
+            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', zhLabel: 'C6 邻位 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体邻位正电中心', hint: '三个主要共振极限式之一将形式正电荷写在邻位 C6，与 C2、C4 共同承载主要正电荷。', hands: 4, opacity: 1 },
+            { id: 'br1', el: 'Br', x: 414, y: 144, label: 'Br', zhLabel: '新连溴', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom-right'], role: '已接入环上的溴', hint: '以楔形实键连在 C1 上，带 3 对孤对电子（电中性），已成功上车！', hands: 1, opacity: 1 },
             { id: 'h1', el: 'H', x: 414, y: 282, label: 'H', zhLabel: '待离氢', charge: '', partial: '', lonePairs: [], role: '即将被拔走的质子', hint: '为了修复苯环护盾，C1 上必须有人下车——这颗轻巧的 H⁺ 是最佳人选！', hands: 1, opacity: 1 },
-            { id: 'br2', el: 'Br', x: 548, y: 278, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '配离子溴', hint: '正准备靠近 H 来收尾。', hands: 1, opacity: 1 },
+            { id: 'br2', el: 'Br', x: 548, y: 278, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'left', 'bottom'], role: '配离子溴', hint: '带 3 对孤对电子，正准备靠近 H 来收尾。', hands: 1, opacity: 1 },
             { id: 'fe', el: 'Fe', x: 634, y: 278, label: 'FeBr₃', zhLabel: 'FeBr₄⁻', charge: '-', partial: '', lonePairs: [], role: '负电配离子', hint: '即将把 Br⁻ 送给 H⁺ 并释放自己。', hands: 4, opacity: 1 }
           ],
           bonds: [
             { id: 'b-c1-c2', from: 'c1', to: 'c2', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c2-c3', from: 'c2', to: 'c3', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c3-c4', from: 'c3', to: 'c4', order: 2, style: 'solid', highlight: false },
-            { id: 'b-c4-c5', from: 'c4', to: 'c5', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c5-c6', from: 'c5', to: 'c6', order: 2, style: 'solid', highlight: false },
+            { id: 'b-c2-c3', from: 'c2', to: 'c3', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c3-c4', from: 'c3', to: 'c4', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c4-c5', from: 'c4', to: 'c5', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c5-c6', from: 'c5', to: 'c6', order: 'aromatic', style: 'aromatic', highlight: false },
             { id: 'b-c6-c1', from: 'c6', to: 'c1', order: 1, style: 'solid', highlight: false },
             { id: 'b-c1-br1', from: 'c1', to: 'br1', order: 1, style: 'wedge', highlight: '#059669' },
             { id: 'b-c1-h1', from: 'c1', to: 'h1', order: 1, style: 'dash', highlight: false },
             { id: 'b-br2-fe', from: 'br2', to: 'fe', order: 1, style: 'solid', highlight: false }
           ],
           annotations: [
-            { x: 380, y: 28, text: '第3步 σ-络合物中间体：芳香性暂时消失，正电荷由剩余 5 个碳共振分摊', tone: 'warn' },
-            { x: 254, y: 344, text: '正电荷离域在 C2、C4、C6 三个位置\n能量仍偏高，迫切想恢复芳香环！', tone: 'warn' }
+            { x: 380, y: 28, text: '第3步 σ-络合物（共振杂化体）：C1 为 sp³，其余 5 个 sp² 碳构成 4π 共轭片段', tone: 'warn' },
+            { x: 254, y: 344, text: '三个主要共振式的形式正电荷在 C2、C4、C6\n（同时离域的共振杂化体，并非轮流切换）', tone: 'warn' }
           ],
           arrows: [],
           halos: [
@@ -1220,9 +1220,9 @@ export const MECHANISMS_PART2 = [
           ]
         },
         narration: {
-          beginner: '城堡的护盾破了一角！现在这个带正电的临时状态叫 σ-络合物，剩下的五个碳赶紧轮流帮忙分担正电，但大家浑身不自在，只想立刻把护盾修回原样！',
-          highschool: '第三步形成 σ-络合物中间体：C1 同时连着 Br 和 H 凸出环面，正电荷在剩余 5 个碳上尤其是邻、对位离域分摊。此时体系失去芳香性、能量偏高，极不稳定。',
-          pro: '所得非芳香性中间体称为 σ-络合物（Wheland 芳鎓离子），其 4 个 π 电子在 5 个 sp² 碳上离域，主要共振极限式将正电荷分布于进攻位点的两个邻位与一个对位。'
+          beginner: '城堡的护盾破了一角！现在这个带正电的临时状态叫 σ-络合物：C1 已经拉满四根单键，剩下的五个碳连成一片含 4 颗 π 电子的共轭区，主要正电荷同时分散在 C2、C4、C6 三个位置，并不是按时间轮流切换。但失去完整护盾后能量仍偏高，大家只想立刻修好它！',
+          highschool: '第三步形成 σ-络合物中间体：C1 形成 sp³ 四面体中心，剩余 5 个 sp² 碳构成含 4 个 π 电子的共轭片段。三个主要共振极限式的形式正电荷分别位于邻位 C2、对位 C4 和邻位 C6，真实结构是同时离域的共振杂化体，并非按时间轮流切换。',
+          pro: '所得非芳香性中间体称为 σ-络合物（Wheland 芳鎓离子）：C1 转为 sp³ 中心，其余 5 个 sp² 碳构成含 4 个 π 电子的开放共轭片段；三个主要共振极限式的形式正电荷分别位于进攻位点的两个邻位（C2、C6）与一个对位（C4），真实分子为静态共振杂化体而非结构互变。'
         },
         checkpoint: null
       },
@@ -1234,22 +1234,22 @@ export const MECHANISMS_PART2 = [
         stage: {
           atoms: [
             { id: 'c1', el: 'C', x: 334, y: 214, label: 'C', zhLabel: 'C1 碳', charge: '', partial: '', lonePairs: [], role: '即将恢复平面', hint: 'H⁺ 离开后把电子还给环内，C1 立刻弹回 sp² 平面！', hands: 4, opacity: 1 },
-            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', charge: '+', partial: '', lonePairs: [], role: '缺电子碳', hint: 'C–H 键的电子对正源源不断倒回来填满它的空轨道！', hands: 3, opacity: 1 },
-            { id: 'c3', el: 'C', x: 220, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '准备重新并入 6π 大护盾。', hands: 4, opacity: 1 },
-            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', charge: '', partial: 'δ+', lonePairs: [], role: '苯环碳', hint: '正电压力即将彻底消除。', hands: 4, opacity: 1 },
-            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '准备重新并入 6π 大护盾。', hands: 4, opacity: 1 },
-            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', charge: '', partial: 'δ+', lonePairs: [], role: '苯环碳', hint: '正电压力即将彻底消除。', hands: 4, opacity: 1 },
-            { id: 'br1', el: 'Br', x: 414, y: 142, label: 'Br', zhLabel: '保留溴', charge: '', partial: '', lonePairs: ['top', 'right'], role: '取代上去的溴', hint: '稳稳留在苯环上，取代了原来 H 的位置。', hands: 1, opacity: 1 },
+            { id: 'c2', el: 'C', x: 296, y: 148, label: 'C', zhLabel: 'C2 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体邻位碳', hint: 'C–H 键的电子对回流进环，瞬间消除 C2、C4、C6 的正电荷并重建 6π 闭合芳香环！', hands: 4, opacity: 1 },
+            { id: 'c3', el: 'C', x: 220, y: 148, label: 'C', charge: '', partial: '', lonePairs: [], role: '共轭碳', hint: '准备重新并入 6π 大护盾。', hands: 4, opacity: 1 },
+            { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', zhLabel: 'C4 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体对位碳', hint: '正电压力即将彻底消除。', hands: 4, opacity: 1 },
+            { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '共轭碳', hint: '准备重新并入 6π 大护盾。', hands: 4, opacity: 1 },
+            { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', zhLabel: 'C6 δ+', charge: '', partial: 'δ+', lonePairs: [], role: '共振杂化体邻位碳', hint: '正电压力即将彻底消除。', hands: 4, opacity: 1 },
+            { id: 'br1', el: 'Br', x: 414, y: 142, label: 'Br', zhLabel: '保留溴', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom-right'], role: '取代上去的溴', hint: '带 3 对孤对电子，稳稳留在苯环上，取代了原来 H 的位置。', hands: 1, opacity: 1 },
             { id: 'h1', el: 'H', x: 414, y: 284, label: 'H', zhLabel: '离去质子', charge: '', partial: '', lonePairs: [], role: '被拔走的质子 H⁺', hint: '牺牲自己作为 H⁺ 离开，把 C–H 键的 2 颗电子留给苯环修复大 π键！', hands: 1, opacity: 1, highlight: '#E11D48' },
-            { id: 'br2', el: 'Br', x: 506, y: 286, label: 'Br', charge: '', partial: '', lonePairs: ['bottom'], role: '夺取质子的溴', hint: '携带着 Br–Fe 键电子去抓走 H⁺，组成 HBr。', hands: 1, opacity: 1 },
+            { id: 'br2', el: 'Br', x: 506, y: 286, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'left', 'bottom'], role: '夺取质子的溴', hint: '带 3 对孤对电子，携带着 Br–Fe 键电子去抓走 H⁺，组成 HBr。', hands: 1, opacity: 1 },
             { id: 'fe', el: 'Fe', x: 606, y: 286, label: 'FeBr₃', zhLabel: 'FeBr₄⁻', charge: '-', partial: '', lonePairs: [], role: '即将再生的催化剂', hint: '送走 Br⁻ 后自己立刻恢复中性的 FeBr₃！', hands: 4, opacity: 1 }
           ],
           bonds: [
             { id: 'b-c1-c2', from: 'c1', to: 'c2', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c2-c3', from: 'c2', to: 'c3', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c3-c4', from: 'c3', to: 'c4', order: 2, style: 'solid', highlight: false },
-            { id: 'b-c4-c5', from: 'c4', to: 'c5', order: 1, style: 'solid', highlight: false },
-            { id: 'b-c5-c6', from: 'c5', to: 'c6', order: 2, style: 'solid', highlight: false },
+            { id: 'b-c2-c3', from: 'c2', to: 'c3', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c3-c4', from: 'c3', to: 'c4', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c4-c5', from: 'c4', to: 'c5', order: 'aromatic', style: 'aromatic', highlight: false },
+            { id: 'b-c5-c6', from: 'c5', to: 'c6', order: 'aromatic', style: 'aromatic', highlight: false },
             { id: 'b-c6-c1', from: 'c6', to: 'c1', order: 1, style: 'solid', highlight: false },
             { id: 'b-c1-br1', from: 'c1', to: 'br1', order: 1, style: 'wedge', highlight: false },
             { id: 'b-c1-h1', from: 'c1', to: 'h1', order: 1, style: 'solid', highlight: true },
@@ -1298,9 +1298,9 @@ export const MECHANISMS_PART2 = [
             { id: 'c4', el: 'C', x: 182, y: 214, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '完整平面正六边形。', hands: 4, opacity: 1 },
             { id: 'c5', el: 'C', x: 220, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '完整平面正六边形。', hands: 4, opacity: 1 },
             { id: 'c6', el: 'C', x: 296, y: 280, label: 'C', charge: '', partial: '', lonePairs: [], role: '苯环碳', hint: '完整平面正六边形。', hands: 4, opacity: 1 },
-            { id: 'br1', el: 'Br', x: 418, y: 214, label: 'Br', zhLabel: '溴苯溴', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom'], role: '取代基溴', hint: '稳稳平躺在苯环平面内，构成产物溴苯 C₆H₅Br！', hands: 1, opacity: 1 },
+            { id: 'br1', el: 'Br', x: 418, y: 214, label: 'Br', zhLabel: '溴苯溴', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom'], role: '取代基溴', hint: '带 3 对孤对电子，稳稳平躺在苯环平面内，构成产物溴苯 C₆H₅Br！', hands: 1, opacity: 1 },
             { id: 'h1', el: 'H', x: 536, y: 146, label: 'H', charge: '', partial: '', lonePairs: [], role: 'HBr 氢', hint: '脱离苯环后与 Br⁻ 组成溴化氢气体。', hands: 1, opacity: 1 },
-            { id: 'br2', el: 'Br', x: 624, y: 146, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom'], role: 'HBr 溴', hint: '实验时在导管口能看到 HBr 遇水汽生成的白雾！', hands: 1, opacity: 1 },
+            { id: 'br2', el: 'Br', x: 624, y: 146, label: 'Br', charge: '', partial: '', lonePairs: ['top', 'right', 'bottom'], role: 'HBr 溴', hint: '带 3 对孤对电子，实验时在导管口能看到 HBr 遇水汽生成的白雾！', hands: 1, opacity: 1 },
             { id: 'fe', el: 'Fe', x: 586, y: 276, label: 'FeBr₃', zhLabel: '再生催化剂', charge: '', partial: '', lonePairs: [], role: '完好再生的催化剂', hint: '丝毫没有消耗！立刻再去极化下一分子 Br₂，周而复始！', hands: 3, opacity: 1, highlight: '#0D9488' }
           ],
           bonds: [
@@ -1350,25 +1350,25 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'q-sear-2',
-        question: '在苯的 FeBr₃ 催化溴代机理中，真正向苯环发起进攻的活性亲电试剂是什么？',
+        question: '在苯的 FeBr₃ 催化溴代机理中，真正向苯环发起进攻的活性亲电物种是如何产生的？',
         options: [
-          '溴负离子 Br⁻',
-          '苯环上的氢原子 H',
-          '由 FeBr₃ 极化 Br₂ 产生的强亲电体 Br⁺（或其强极化络合物）',
-          '铁单质 Fe'
+          '溴负离子 Br⁻ 直接进攻苯环',
+          '苯环上的氢原子 H 主动进攻 Br₂',
+          'FeBr₃ 使 Br₂ 高度极化形成强亲电物种（教学图中常简写为 Br⁺）',
+          '铁单质 Fe 与苯环直接成键'
         ],
         correctIndex: 2,
         hints: [
-          '苯环富含 π 电子，它需要面对一个极度缺电子（带正电）的强亲电体。',
-          '回顾第 1 步：FeBr₃ 拉走一端 Br⁻ 后，另一端暴露出了谁？'
+          '苯环富含 π 电子，需要极度缺电子的强亲电物种才能打破芳香护盾。',
+          '回顾第 1 步：路易斯酸 FeBr₃ 与 Br₂ 配位极化，产生了怎样的强亲电物种？'
         ],
-        explanation: '苯环电子云富集但极其稳定，普通 Br₂ 亲电性不足；路易斯酸 FeBr₃ 通过配位极化拉走 Br⁻，产生强亲电物种 Br⁺ 才能有效接受苯环 π 电子的进攻。'
+        explanation: '苯环电子云富集但极其稳定，普通 Br₂ 亲电性不足；路易斯酸 FeBr₃ 配位极化 Br₂ 形成强亲电物种（教学示意中常简写为 Br⁺），才能有效接受苯环 π 电子的进攻。'
       },
       {
         id: 'q-sear-3',
         question: '在 SEAr 反应能量曲线上，哪一步对应最高的能量山峰（决速步）？',
         options: [
-          '苯环 π 电子进攻 Br⁺、破坏芳香性形成 σ-络合物的那一步',
+          '苯环 π 电子进攻活化溴（简写 Br⁺）、破坏芳香性形成 σ-络合物的那一步',
           'σ-络合物脱去 H⁺ 恢复芳香性的那一步',
           '溴苯从溶液中沉降的那一步',
           'HBr 气体逸出的那一步'
@@ -1382,19 +1382,19 @@ export const MECHANISMS_PART2 = [
       },
       {
         id: 'q-sear-4',
-        question: '当 Br⁺ 连接到苯环 C1 上形成 σ-络合物中间体时，正电荷主要离域分布在苯环的哪些位置？',
+        question: '当亲电溴连接到苯环 C1 上形成 σ-络合物中间体时，三个主要共振极限式的形式正电荷分别位于哪些碳原子上？',
         options: [
           '只固定在 C1 碳上不能移动',
-          '分布在距离 C1 最近的邻位（C2、C6）以及正对面的对位（C4）',
-          '全部分布在溴原子 Br 上',
-          '全部转移到了空气中'
+          '位于进攻位点 C1 的两个邻位（C2、C6）以及对位（C4）',
+          '均匀分布在全部 6 个碳上并按时间轮流切换',
+          '全部分布在溴原子 Br 上'
         ],
         correctIndex: 1,
         hints: [
-          'C1 已经拉满了 4 根单键（sp³），正电荷在剩下 5 个碳上共振流动。',
-          '回忆第 3 步动画里标着 + 和 δ+ 的三个位置：C2、C4、C6！'
+          'C1 形成 sp³ 中心，其余 5 个 sp² 碳构成含 4 个 π 电子的共轭片段；共振不是时间上的轮流切换。',
+          '回忆第 3 步共振杂化体里标着 δ+ 的三个主要正电荷位置：C2、C4、C6！'
         ],
-        explanation: '在 σ-络合物的三个主要共振结构中，正电荷交替出现在进攻碳 C1 的两个邻位（C2、C6）和一个对位（C4），这也是后续学习苯环定位效应的核心理论基础。'
+        explanation: '在 σ-络合物中，C1 为 sp³ 中心，剩余 5 个 sp² 碳共享 4 个 π 电子形成共轭片段；三个主要共振极限式的形式正电荷分别位于进攻位点 C1 的两个邻位（C2、C6）与对位（C4），真实分子是同时离域的共振杂化体。'
       }
     ]
   }

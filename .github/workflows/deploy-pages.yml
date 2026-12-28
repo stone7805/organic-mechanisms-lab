@@ -50,6 +50,7 @@ jobs:
       - name: Generate Google TTS MP3 narration & manifest
         env:
           GOOGLE_TTS_API_KEY: ${{ secrets.GOOGLE_TTS_API_KEY }}
+          GOOGLE_TTS_VOICE: ${{ vars.GOOGLE_TTS_VOICE }}
         run: python3 scripts/generate_tts.py --workers 3
 
       - name: Package static GitHub Pages artifact (_site)
