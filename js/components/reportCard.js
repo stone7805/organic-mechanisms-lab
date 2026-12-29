@@ -276,21 +276,21 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
   const kpiH = 94;
   const kpis = [
     {
-      label: '已完成专题',
-      value: `${stats.completedModules} / ${stats.totalModules}`,
-      sub: '核心课程模块',
+      label: '已掌握专题',
+      value: `${stats.masteredModules} / ${stats.totalModules}`,
+      sub: `已浏览全部步骤 ${stats.browsedModules}/${stats.totalModules}`,
       accent: '#0F766E',
     },
     {
-      label: '随堂测验累计',
-      value: `${stats.totalQuizScore} / ${stats.totalQuizPossible} 题`,
-      sub: `累计得分率 ${quizAccuracy}%`,
+      label: '测验最佳 / 首次',
+      value: `${stats.totalQuizScore} / ${stats.totalQuizPossible}`,
+      sub: `首次 ${stats.totalQuizFirstScore} · 独立最佳 ${stats.totalQuizIndependentBest}`,
       accent: '#0284C7',
     },
     {
-      label: '交互关卡突破',
-      value: `${stats.checkpointsSolved} 关`,
-      sub: '机理动画交互预测',
+      label: '互动关卡突破',
+      value: `${stats.checkpointsSolved}/${stats.checkpointsTotal || stats.checkpointsSolved}`,
+      sub: `其中独立通关 ${stats.checkpointsIndependent} 关`,
       accent: '#D97706',
     },
   ];
@@ -311,12 +311,12 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
     ctx.fillText(kpi.label, kx + 16, kpiY + 12);
 
     ctx.fillStyle = kpi.accent;
-    ctx.font = `800 28px ${FONT_SANS}`;
+    ctx.font = `800 26px ${FONT_SANS}`;
     ctx.fillText(kpi.value, kx + 16, kpiY + 36);
 
     ctx.fillStyle = '#94A3B8';
-    ctx.font = `500 14px ${FONT_SANS}`;
-    ctx.fillText(kpi.sub, kx + 16, kpiY + 69);
+    ctx.font = `500 13px ${FONT_SANS}`;
+    ctx.fillText(truncateText(ctx, kpi.sub, kpiW - 24), kx + 16, kpiY + 69);
   });
 
   // ---- 3. 2-Column Grid of All 10 Modules ----
@@ -329,8 +329,8 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
 
   ctx.textAlign = 'right';
   ctx.fillStyle = '#64748B';
-  ctx.font = `500 16px ${FONT_SANS}`;
-  ctx.fillText('✓ 已掌握   ● 学习中   ○ 未开始', sumX + sumW, gridTopY + 12);
+  ctx.font = `500 15px ${FONT_SANS}`;
+  ctx.fillText('✓ 已掌握（全步+关卡+测验≥75%）   ● 学习中   ○ 未开始', sumX + sumW, gridTopY + 12);
 
   const cardsStartY = gridTopY + 38;
   const cols = 2;
@@ -354,14 +354,15 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
     const quizTotal = mod.quiz?.length || prog.quizTotal || 0;
     const hasQuizScore = prog.quizBest !== null && prog.quizBest !== undefined;
     const isPerfectQuiz = hasQuizScore && quizTotal > 0 && prog.quizBest >= quizTotal;
+    const quizPassed = Boolean(prog.quizPassed);
 
     // Tile Card
     drawRoundedRect(ctx, tx, ty, tileW, tileH, 16);
-    ctx.fillStyle = prog.completed ? '#F0FDF4' : '#FFFFFF';
+    ctx.fillStyle = prog.mastered ? '#F0FDF4' : '#FFFFFF';
     ctx.fill();
-    ctx.strokeStyle = prog.completed
+    ctx.strokeStyle = prog.mastered
       ? '#86EFAC'
-      : visitedCount > 0
+      : visitedCount > 0 || hasQuizScore
       ? '#BAE6FD'
       : '#E2E8F0';
     ctx.lineWidth = 1.75;
@@ -372,7 +373,7 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
     const iconCY = ty + 42;
     ctx.beginPath();
     ctx.arc(iconCX, iconCY, 18, 0, Math.PI * 2);
-    if (prog.completed) {
+    if (prog.mastered) {
       ctx.fillStyle = '#059669';
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
@@ -380,7 +381,7 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('✓', iconCX, iconCY + 1);
-    } else if (visitedCount > 0) {
+    } else if (visitedCount > 0 || hasQuizScore) {
       ctx.fillStyle = '#0284C7';
       ctx.fill();
       ctx.fillStyle = '#FFFFFF';
@@ -411,31 +412,36 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
     ctx.font = `800 20px ${FONT_SANS}`;
     ctx.fillText(truncateText(ctx, mod.title, maxTitleW), textX, ty + 36);
 
-    // Steps & Quiz Score Row
+    // Steps & Checkpoints Row
     const rowY = ty + Math.min(72, tileH - 48);
     ctx.fillStyle = '#475569';
-    ctx.font = `600 15px ${FONT_SANS}`;
-    ctx.fillText(`动画步骤 ${visitedCount}/${totalSteps}`, textX, rowY);
+    ctx.font = `600 14px ${FONT_SANS}`;
+    const cpTxt = prog.checkpointsTotal > 0 ? ` · 关卡 ${prog.checkpointsDone}/${prog.checkpointsTotal}` : '';
+    ctx.fillText(`步骤 ${visitedCount}/${totalSteps}${cpTxt}`, textX, rowY);
 
-    // Quiz Pill on right
+    // Quiz Pill on right (shows first vs best & pass/fail honestly)
+    const firstTag =
+      prog.quizFirst && prog.quizFirst.score !== prog.quizBest
+        ? `(首${prog.quizFirst.score})`
+        : '';
     const quizLabel = hasQuizScore
-      ? `测验 ${prog.quizBest}/${quizTotal}${isPerfectQuiz ? ' ★' : ''}`
+      ? `测验 ${prog.quizBest}/${quizTotal}${firstTag}${quizPassed ? (isPerfectQuiz ? ' ★' : ' ✓') : ' 未达标'}`
       : '测验待完成';
-    ctx.font = `700 15px ${FONT_SANS}`;
-    const qPillW = ctx.measureText(quizLabel).width + 22;
-    const qPillX = tx + tileW - qPillW - 16;
+    ctx.font = `700 14px ${FONT_SANS}`;
+    const qPillW = ctx.measureText(quizLabel).width + 20;
+    const qPillX = tx + tileW - qPillW - 14;
     const qPillY = rowY - 4;
     drawRoundedRect(ctx, qPillX, qPillY, qPillW, 27, 13.5);
-    if (isPerfectQuiz) {
+    if (quizPassed) {
       ctx.fillStyle = '#D1FAE5';
     } else if (hasQuizScore) {
-      ctx.fillStyle = '#E0F2FE';
+      ctx.fillStyle = '#FEF3C7';
     } else {
       ctx.fillStyle = '#F1F5F9';
     }
     ctx.fill();
 
-    ctx.fillStyle = isPerfectQuiz ? '#047857' : hasQuizScore ? '#0369A1' : '#64748B';
+    ctx.fillStyle = quizPassed ? '#047857' : hasQuizScore ? '#B45309' : '#64748B';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
     ctx.fillText(quizLabel, qPillX + qPillW / 2, qPillY + 13.5);
@@ -451,7 +457,7 @@ function renderReportCanvas(canvas, { modules, stateManager }) {
     if (prog.percent > 0) {
       const fillW = Math.max(8, (barW * Math.min(100, prog.percent)) / 100);
       drawRoundedRect(ctx, barX, barY, fillW, barH, 3);
-      ctx.fillStyle = prog.completed ? '#059669' : '#0284C7';
+      ctx.fillStyle = prog.mastered ? '#059669' : '#0284C7';
       ctx.fill();
     }
   });
@@ -527,10 +533,12 @@ function buildTextSummary({ modules, stateManager }) {
     `姓名：${name}${cls}`,
     `日期：${formatDateCN()}`,
     `综合掌握度：${stats.overallPercent}%｜称号：${tier.title}`,
-    `已完成专题：${stats.completedModules}/${stats.totalModules}｜测验累计：${stats.totalQuizScore}/${stats.totalQuizPossible} 题`,
+    `已掌握专题：${stats.masteredModules}/${stats.totalModules}（已浏览 ${stats.browsedModules}/${stats.totalModules}）`,
+    `测验最佳：${stats.totalQuizScore}/${stats.totalQuizPossible}（首次累计 ${stats.totalQuizFirstScore} · 独立最佳 ${stats.totalQuizIndependentBest}）`,
+    `互动关卡：${stats.checkpointsSolved}/${stats.checkpointsTotal}（独立通关 ${stats.checkpointsIndependent} 关）`,
   ];
   const doneTitles = modules
-    .filter((m) => stateManager.getModuleProgress(m).completed)
+    .filter((m) => stateManager.getModuleProgress(m).mastered)
     .map((m) => m.title);
   if (doneTitles.length > 0) {
     lines.push(`已掌握：${doneTitles.join('、')}`);
@@ -540,7 +548,7 @@ function buildTextSummary({ modules, stateManager }) {
 }
 
 /**
- * Opens the accessible Learning Report Card Modal.
+ * Opens the accessible Learning Report Card Modal with isolated multi-learner management.
  * @param {{ modules: Array<object>, stateManager?: object }} options
  */
 export function openReportCardModal({ modules = [], stateManager = defaultStateManager } = {}) {
@@ -549,19 +557,15 @@ export function openReportCardModal({ modules = [], stateManager = defaultStateM
     modalRoot.innerHTML = '';
   }
 
-  const state = stateManager.getState();
-  const stats = stateManager.getOverallStats(modules);
-  const tier = getTitleTier(stats);
-
   const backdrop = document.createElement('div');
   backdrop.className = 'modal-backdrop';
   backdrop.innerHTML = `
     <div class="modal-panel" role="dialog" aria-modal="true" aria-labelledby="report-card-title">
       <div class="modal-header">
         <div>
-          <h2 id="report-card-title">🎓 学习打卡成绩单 · Report Card</h2>
+          <h2 id="report-card-title">🎓 学习打卡成绩单与学习者档案 · Report Card</h2>
           <div style="font-size:0.8rem;color:var(--text-muted);margin-top:2px;">
-            填写姓名与班级，实时生成 1080×1480 高清学习成绩单图片用于课堂打卡或作业提交
+            按学习者 ID 独立隔离成绩：更换同学请点「新建学习者」，更正错别字点「更正当前信息」
           </div>
         </div>
         <button type="button" class="popover-close" id="report-modal-close" aria-label="关闭成绩单弹窗">✕</button>
@@ -569,31 +573,35 @@ export function openReportCardModal({ modules = [], stateManager = defaultStateM
 
       <div class="modal-body">
         <div class="report-grid">
-          <!-- Left Form & Actions -->
+          <!-- Left Form & Multi-Learner Actions -->
           <div style="display:flex;flex-direction:column;gap:12px;">
-            <div style="padding:16px;border-radius:var(--radius-md);background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);">
+            <div style="padding:14px 16px;border-radius:var(--radius-md);background:var(--bg-surface-subtle);border:1px solid var(--border-subtle);">
+              <div class="form-field" style="margin-bottom:10px;">
+                <label for="rc-learner-select">👥 当前学习者档案（切换可恢复原记录）</label>
+                <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                  <select id="rc-learner-select" class="text-input" style="flex:1;min-width:140px;"></select>
+                  <button type="button" class="btn btn-secondary btn-sm" id="rc-new-learner-btn" title="为新同学创建空白进度档案，保留原有档案">➕ 新建学习者</button>
+                </div>
+              </div>
+
               <div class="form-field">
-                <label for="rc-student-name">学生姓名</label>
-                <input type="text" id="rc-student-name" class="text-input" maxlength="24"
-                  placeholder="例如：林同学" value="${escapeHtml(state.studentName || '')}">
+                <label for="rc-student-name">当前学习者姓名</label>
+                <input type="text" id="rc-student-name" class="text-input" maxlength="24" placeholder="例如：林同学">
               </div>
-              <div class="form-field" style="margin-bottom:8px;">
+              <div class="form-field" style="margin-bottom:10px;">
                 <label for="rc-student-class">所在班级 / 学校</label>
-                <input type="text" id="rc-student-class" class="text-input" maxlength="28"
-                  placeholder="例如：高一(3)班" value="${escapeHtml(state.studentClass || '')}">
+                <input type="text" id="rc-student-class" class="text-input" maxlength="28" placeholder="例如：高一(3)班">
               </div>
-              <div style="font-size:0.76rem;color:var(--text-muted);line-height:1.5;">
-                🔒 仅保存在本机浏览器本地（localStorage），无需注册登录，不上传任何个人信息。
+              <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+                <button type="button" class="btn btn-secondary btn-sm" id="rc-rename-learner-btn" style="flex:1;">✏️ 更正当前姓名/班级</button>
+                <button type="button" class="btn btn-primary btn-sm" id="rc-switch-create-btn" style="flex:1;">👤 以此信息建新档案</button>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-muted);line-height:1.5;">
+                🔒 仅保存在本机浏览器本地（localStorage）。共用教室电脑时请点击「新建学习者」或「以此信息建新档案」，不会沿用上一位同学的成绩。
               </div>
             </div>
 
-            <div style="padding:14px 16px;border-radius:var(--radius-md);background:var(--brand-primary-tint);border:1px solid var(--border-subtle);">
-              <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">当前获得称号</div>
-              <div style="font-size:1.02rem;font-weight:800;color:var(--text-primary);">${escapeHtml(tier.title)}</div>
-              <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:6px;">
-                总体掌握 <strong>${stats.overallPercent}%</strong> · 已完成 <strong>${stats.completedModules}/${stats.totalModules}</strong> 专题 · 测验 <strong>${stats.totalQuizScore}/${stats.totalQuizPossible}</strong> 题
-              </div>
-            </div>
+            <div id="rc-summary-box" style="padding:14px 16px;border-radius:var(--radius-md);background:var(--brand-primary-tint);border:1px solid var(--border-subtle);"></div>
 
             <button type="button" class="btn btn-primary" id="rc-download-png" style="width:100%;">
               📥 下载高清成绩单图片 (PNG)
@@ -615,25 +623,81 @@ export function openReportCardModal({ modules = [], stateManager = defaultStateM
   modalRoot.appendChild(backdrop);
 
   const canvas = backdrop.querySelector('#rc-preview-canvas');
+  const learnerSelect = backdrop.querySelector('#rc-learner-select');
   const nameInput = backdrop.querySelector('#rc-student-name');
   const classInput = backdrop.querySelector('#rc-student-class');
+  const summaryBox = backdrop.querySelector('#rc-summary-box');
 
-  const rerender = () => {
+  const syncFormAndPreview = () => {
+    const state = stateManager.getState();
+    const stats = stateManager.getOverallStats(modules);
+    const tier = getTitleTier(stats);
+    const learners = stateManager.listLearners();
+
+    learnerSelect.innerHTML = learners.map((l, idx) => {
+      const labelName = l.name || `未命名学习者 ${idx + 1}`;
+      const labelCls = l.className ? ` · ${l.className}` : '';
+      const tag = l.hasProgress ? '' : '（空白）';
+      return `<option value="${escapeHtml(l.id)}" ${l.isActive ? 'selected' : ''}>${escapeHtml(labelName + labelCls + tag)}</option>`;
+    }).join('');
+
+    nameInput.value = state.studentName || '';
+    classInput.value = state.studentClass || '';
+
+    summaryBox.innerHTML = `
+      <div style="font-size:0.78rem;color:var(--text-muted);margin-bottom:4px;">当前学习者称号</div>
+      <div style="font-size:1.02rem;font-weight:800;color:var(--text-primary);">${escapeHtml(tier.title)}</div>
+      <div style="font-size:0.82rem;color:var(--text-secondary);margin-top:6px;line-height:1.55;">
+        综合掌握 <strong>${stats.overallPercent}%</strong> · 已掌握 <strong>${stats.masteredModules}/${stats.totalModules}</strong> 专题（已浏览 ${stats.browsedModules}/${stats.totalModules}）<br>
+        测验最佳 <strong>${stats.totalQuizScore}/${stats.totalQuizPossible}</strong>（首次 ${stats.totalQuizFirstScore} · 独立最佳 ${stats.totalQuizIndependentBest}）· 关卡 ${stats.checkpointsSolved}/${stats.checkpointsTotal}（独立 ${stats.checkpointsIndependent}）
+      </div>
+    `;
+
     renderReportCanvas(canvas, { modules, stateManager });
   };
 
-  rerender();
+  syncFormAndPreview();
 
-  const onProfileChange = () => {
-    stateManager.setStudentProfile(nameInput.value, classInput.value);
-    rerender();
-  };
+  learnerSelect.addEventListener('change', () => {
+    const targetId = learnerSelect.value;
+    stateManager.switchLearner(targetId);
+    syncFormAndPreview();
+    showToast(`已切换学习者：${stateManager.getState().studentName || '未命名学习者'}`);
+  });
 
-  nameInput.addEventListener('input', onProfileChange);
-  classInput.addEventListener('input', onProfileChange);
+  backdrop.querySelector('#rc-new-learner-btn')?.addEventListener('click', () => {
+    stateManager.createLearner('', '');
+    syncFormAndPreview();
+    nameInput.focus();
+    showToast('已新建空白学习者档案，原有记录已安全保留！');
+  });
+
+  backdrop.querySelector('#rc-rename-learner-btn')?.addEventListener('click', () => {
+    stateManager.updateCurrentLearnerProfile(nameInput.value, classInput.value);
+    syncFormAndPreview();
+    showToast('已更正当前学习者姓名/班级（保留当前成绩）');
+  });
+
+  backdrop.querySelector('#rc-switch-create-btn')?.addEventListener('click', () => {
+    const n = nameInput.value.trim();
+    const c = classInput.value.trim();
+    if (!n) {
+      showToast('请先输入新学习者姓名');
+      nameInput.focus();
+      return;
+    }
+    stateManager.createLearner(n, c);
+    syncFormAndPreview();
+    showToast(`已为「${n}」创建独立空白档案，原有记录已保留`);
+  });
 
   backdrop.querySelector('#rc-download-png')?.addEventListener('click', () => {
-    rerender();
+    // Only auto-name if active learner is still unnamed (first-time learner filling their name)
+    const cur = stateManager.getActiveLearner();
+    if (!cur.name && (nameInput.value.trim() || classInput.value.trim())) {
+      stateManager.updateCurrentLearnerProfile(nameInput.value, classInput.value);
+    }
+    syncFormAndPreview();
     const cleanName = (stateManager.getState().studentName || '同学')
       .replace(/[\\/:*?"<>|\s]+/g, '')
       .slice(0, 16) || '同学';

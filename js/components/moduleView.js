@@ -37,7 +37,7 @@ export function renderModuleView(container, {
   let stepIndex = 0;
   let activePane = '2d'; // '2d' | '3d'
   let autoAdvanceTimer = null;
-  let currentCheckpointState = { solved: false, hintLevel: 0, lastWrong: false };
+  let currentCheckpointState = { solved: false, hintLevel: 0, wrongAttempts: 0, lastWrong: false };
   let stage2d = null;
   let energyChart = null;
   let viewer3d = null;
@@ -343,9 +343,13 @@ export function renderModuleView(container, {
     }
 
     const prog = stateManager.getModuleProgress(moduleData);
+    const savedDetail = prog.checkpointDetails?.[cp.id] || null;
     if (prog.completedCheckpoints.includes(cp.id)) {
       currentCheckpointState.solved = true;
     }
+    const solvedIndependently = savedDetail
+      ? savedDetail.independent
+      : (currentCheckpointState.solved && currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0);
 
     const hints = cp.hints || [];
     const shownHints = hints.slice(0, currentCheckpointState.hintLevel);
@@ -353,7 +357,11 @@ export function renderModuleView(container, {
     host.innerHTML = `
       <section class="checkpoint-card ${currentCheckpointState.solved ? 'is-solved' : ''}" aria-label="互动小挑战">
         <div class="checkpoint-head">
-          <span class="checkpoint-badge">${currentCheckpointState.solved ? '✅ 互动关卡已通关' : '🎯 动画互动挑战'}</span>
+          <span class="checkpoint-badge">${
+            currentCheckpointState.solved
+              ? (solvedIndependently ? '✅ 独立通关' : '✅ 提示辅助通关')
+              : '🎯 动画互动挑战'
+          }</span>
           ${!currentCheckpointState.solved && cp.type === 'click-atom' ? '<small style="color:var(--accent-sky);font-weight:600;">请在左侧 2D 画布上直接点击原子</small>' : ''}
         </div>
         <p class="checkpoint-prompt">${escapeHtml(cp.prompt)}</p>
@@ -426,9 +434,13 @@ export function renderModuleView(container, {
         if (picked === cp.correctChoiceId) {
           currentCheckpointState.solved = true;
           currentCheckpointState.lastWrong = false;
-          stateManager.markCheckpointDone(moduleData.id, cp.id);
-          showToast('互动关卡通关！');
+          stateManager.markCheckpointDone(moduleData.id, cp.id, {
+            hintLevel: currentCheckpointState.hintLevel,
+            wrongAttempts: currentCheckpointState.wrongAttempts
+          });
+          showToast(currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0 ? '独立通关互动关卡！' : '提示辅助通关互动关卡！');
         } else {
+          currentCheckpointState.wrongAttempts += 1;
           currentCheckpointState.lastWrong = true;
           currentCheckpointState.hintLevel = Math.min(hints.length, currentCheckpointState.hintLevel + 1);
         }
@@ -443,10 +455,14 @@ export function renderModuleView(container, {
     if (correct) {
       currentCheckpointState.solved = true;
       currentCheckpointState.lastWrong = false;
-      stateManager.markCheckpointDone(moduleData.id, cp.id);
-      showToast('精准命中！互动挑战通关 🎉');
+      stateManager.markCheckpointDone(moduleData.id, cp.id, {
+        hintLevel: currentCheckpointState.hintLevel,
+        wrongAttempts: currentCheckpointState.wrongAttempts
+      });
+      showToast(currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0 ? '独立精准命中！互动挑战通关 🎉' : '精准命中（提示辅助通关）🎉');
       renderCheckpoint();
     } else {
+      currentCheckpointState.wrongAttempts += 1;
       currentCheckpointState.lastWrong = true;
       currentCheckpointState.hintLevel = Math.min((cp.hints || []).length, currentCheckpointState.hintLevel + 1);
       stage2d.revealCheckpointHint(currentCheckpointState.hintLevel);
@@ -545,7 +561,7 @@ export function renderModuleView(container, {
     updateAudioButtonUI('idle');
 
     stepIndex = Math.max(0, Math.min(totalSteps - 1, nextIdx));
-    currentCheckpointState = { solved: false, hintLevel: 0, lastWrong: false };
+    currentCheckpointState = { solved: false, hintLevel: 0, wrongAttempts: 0, lastWrong: false };
 
     stateManager.markStepVisited(moduleData.id, stepIndex, totalSteps);
     const step = getCurrentStep();
