@@ -37,7 +37,7 @@ export function renderModuleView(container, {
   let stepIndex = 0;
   let activePane = '2d'; // '2d' | '3d'
   let autoAdvanceTimer = null;
-  let currentCheckpointState = { solved: false, hintLevel: 0, lastWrong: false };
+  let currentCheckpointState = { solved: false, hintLevel: 0, wrongAttempts: 0, lastWrong: false };
   let stage2d = null;
   let energyChart = null;
   let viewer3d = null;
@@ -65,6 +65,15 @@ export function renderModuleView(container, {
     <div class="studio-layout">
       <!-- Left Sticky Visual Studio -->
       <div class="studio-left">
+        ${Array.isArray(moduleData.scenarios) && moduleData.scenarios.length > 1 ? `
+          <div class="scenario-switcher" id="scenario-switcher" role="tablist" aria-label="机理情境切换" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px;">
+            ${moduleData.scenarios.map(sc => `
+              <button type="button" class="btn btn-secondary btn-sm scenario-pill" data-scenario-id="${escapeHtml(sc.id)}" data-scenario-step="${sc.stepIndex}">
+                ${escapeHtml(sc.label)}
+              </button>
+            `).join('')}
+          </div>
+        ` : ''}
         <div class="stage-card">
           <div class="stage-toolbar">
             <div class="view-tabs" role="tablist" aria-label="动画视角切换">
@@ -84,8 +93,8 @@ export function renderModuleView(container, {
             <div class="stage-pane is-hidden" id="pane-3d">
               <div class="stage-3d-host" id="viewer-3d-host"></div>
               <div style="padding:8px 14px;border-top:1px solid var(--border-subtle);font-size:0.8rem;color:var(--text-muted);display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;">
-                <span><strong>${escapeHtml(moduleData.scene3d?.title || '3D 立体分子视角')}</strong></span>
-                <span>${escapeHtml(moduleData.scene3d?.caption || '手指或鼠标拖拽 360° 旋转')}</span>
+                <span><strong id="viewer-3d-title">${escapeHtml(moduleData.scene3d?.title || '3D 立体分子视角')}</strong></span>
+                <span id="viewer-3d-caption">${escapeHtml(moduleData.scene3d?.caption || '手指或鼠标拖拽 360° 旋转')}</span>
               </div>
             </div>
           </div>
@@ -93,7 +102,8 @@ export function renderModuleView(container, {
           <div class="playback-bar">
             <div class="playback-nav">
               <button type="button" class="btn btn-secondary btn-sm" id="btn-prev-step" title="上一步 (←)">← 上一步</button>
-              <button type="button" class="btn btn-primary btn-sm" id="btn-play-voice" title="播放/停止谷歌配音讲解 (空格)">🔊 听讲解</button>
+              <button type="button" class="btn btn-primary btn-sm" id="btn-play-voice" title="播放/暂停/继续配音讲解 (空格)">🔊 听讲解</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btn-stop-voice" title="停止并归零讲解" style="display:none;">⏹ 停止</button>
               <button type="button" class="btn btn-secondary btn-sm" id="btn-next-step" title="下一步 (→)">下一步 →</button>
             </div>
 
@@ -114,7 +124,7 @@ export function renderModuleView(container, {
         <div class="energy-card" aria-label="反应进程能量曲线">
           <div class="energy-card-head">
             <span>📈 反应进程与能量曲线（Reaction Coordinate）</span>
-            <small>${escapeHtml(moduleData.energyProfile?.deltaHLabel || '')}</small>
+            <small id="energy-delta-label">${escapeHtml(moduleData.energyProfile?.deltaHLabel || '')}</small>
           </div>
           <div id="energy-chart-host"></div>
         </div>
@@ -133,6 +143,11 @@ export function renderModuleView(container, {
           </div>
 
           <div class="narration-body" id="narration-body"></div>
+
+          <div id="audio-error-banner" role="status" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.12);border:1px solid rgba(217,119,6,0.35);font-size:0.82rem;color:var(--text-primary);align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span id="audio-error-text"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-voice">🔄 重试语音</button>
+          </div>
 
           <div class="analogy-callout">
             <span style="font-size:1.15rem;" aria-hidden="true">💡</span>
@@ -227,8 +242,14 @@ export function renderModuleView(container, {
     }
   }
 
-  function updateAudioButtonUI(playing) {
-    playBtn.textContent = playing ? '⏸ 暂停讲解' : '🔊 听讲解';
+  function updateAudioButtonUI(status) {
+    const mode = typeof status === 'string' ? status : (status ? 'playing' : 'idle');
+    playBtn.textContent =
+      mode === 'playing' ? '⏸ 暂停讲解' : mode === 'paused' ? '▶ 继续讲解' : '🔊 听讲解';
+    const stopBtn = container.querySelector('#btn-stop-voice');
+    if (stopBtn) {
+      stopBtn.style.display = mode === 'idle' ? 'none' : '';
+    }
     const isAuto = stateManager.getState().autoPlay;
     autoPlayBtn.classList.toggle('btn-primary', isAuto);
     autoPlayBtn.classList.toggle('btn-ghost', !isAuto);
@@ -240,8 +261,46 @@ export function renderModuleView(container, {
     spans.forEach((sp, i) => sp.classList.toggle('is-speaking', i === idx));
   }
 
+  const errorBanner = container.querySelector('#audio-error-banner');
+  const errorTextEl = container.querySelector('#audio-error-text');
+  const stopBtn = container.querySelector('#btn-stop-voice');
+
+  function hideAudioError() {
+    if (errorBanner) errorBanner.style.display = 'none';
+    if (errorTextEl) errorTextEl.textContent = '';
+  }
+
+  function showAudioError(message) {
+    if (errorTextEl) {
+      errorTextEl.textContent = `⚠️ ${message || '语音不可用，可直接阅读文字旁白或点击重试。'}`;
+    }
+    if (errorBanner) errorBanner.style.display = 'flex';
+  }
+
+  function updateAudioSourceBadge() {
+    const st = audioEngine.getState();
+    if (st.paused) {
+      sourceBadge.textContent =
+        st.source === 'browser-tts'
+          ? '⏸ 浏览器语音已暂停（恢复可能从本句重读）'
+          : '⏸ MP3 已暂停（可从停顿处继续）';
+      return;
+    }
+    if (st.playing) {
+      sourceBadge.textContent = st.source === 'google-mp3' ? '🔊 Google 语音 MP3' : '🔊 浏览器语音朗读';
+      return;
+    }
+    if (!st.manifestLoaded) {
+      sourceBadge.textContent = '⏳ 语音索引加载中（可直接阅读）';
+      return;
+    }
+    const hasPre = audioEngine.hasClip(getCurrentAudioId());
+    sourceBadge.textContent = hasPre ? '🔊 Google 语音 MP3' : '🔊 浏览器语音回退';
+  }
+
   function speakCurrentStep(andAutoAdvance = false) {
     clearAutoAdvance();
+    hideAudioError();
     audioEngine.unlock();
     const text = getCurrentNarrationText();
     const audioId = getCurrentAudioId();
@@ -251,24 +310,41 @@ export function renderModuleView(container, {
       audioId,
       text,
       rate,
-      onStart: () => updateAudioButtonUI(true),
+      onStart: () => {
+        hideAudioError();
+        updateAudioButtonUI('playing');
+        updateAudioSourceBadge();
+      },
       onSentenceIndex: idx => highlightSentence(idx),
       onSourceChange: src => {
         if (src === 'google-mp3') {
           sourceBadge.textContent = '🔊 Google 语音 MP3';
         } else if (src === 'browser-tts') {
           sourceBadge.textContent = '🔊 浏览器语音朗读';
+        } else if (src === 'error') {
+          sourceBadge.textContent = '⚠️ 语音不可用';
         }
+      },
+      onError: err => {
+        clearAutoAdvance();
+        highlightSentence(-1);
+        if (stateManager.getState().autoPlay) {
+          stateManager.setAudioSettings({ autoPlay: false });
+        }
+        updateAudioButtonUI('idle');
+        sourceBadge.textContent = '⚠️ 语音不可用';
+        showAudioError(err?.message || '语音不可用，可直接阅读文字旁白或点击重试。');
       },
       onEnd: () => {
         highlightSentence(-1);
-        updateAudioButtonUI(false);
+        updateAudioButtonUI('idle');
+        updateAudioSourceBadge();
         if ((andAutoAdvance || stateManager.getState().autoPlay) && stepIndex < totalSteps - 1) {
           const step = getCurrentStep();
           // Pause auto-advance if there's an unsolved interactive checkpoint so student can try it!
           if (step.checkpoint && !currentCheckpointState.solved) {
             stateManager.setAudioSettings({ autoPlay: false });
-            updateAudioButtonUI(false);
+            updateAudioButtonUI('idle');
             showToast('到达互动小关卡，先动手挑战一下再继续吧！');
             return;
           }
@@ -277,7 +353,7 @@ export function renderModuleView(container, {
           }, 900);
         } else if (stateManager.getState().autoPlay && stepIndex === totalSteps - 1) {
           stateManager.setAudioSettings({ autoPlay: false });
-          updateAudioButtonUI(false);
+          updateAudioButtonUI('idle');
         }
       }
     });
@@ -311,8 +387,7 @@ export function renderModuleView(container, {
       .map((sent, i) => `<span class="narration-sentence" data-sent-idx="${i}">${annotateGlossaryText(sent)}</span>`)
       .join('');
 
-    const hasPre = audioEngine.hasClip(getCurrentAudioId());
-    sourceBadge.textContent = hasPre ? '🔊 Google 语音 MP3' : '🔊 语音讲解就绪';
+    updateAudioSourceBadge();
   }
 
   function renderCheckpoint() {
@@ -327,9 +402,13 @@ export function renderModuleView(container, {
     }
 
     const prog = stateManager.getModuleProgress(moduleData);
+    const savedDetail = prog.checkpointDetails?.[cp.id] || null;
     if (prog.completedCheckpoints.includes(cp.id)) {
       currentCheckpointState.solved = true;
     }
+    const solvedIndependently = savedDetail
+      ? savedDetail.independent
+      : (currentCheckpointState.solved && currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0);
 
     const hints = cp.hints || [];
     const shownHints = hints.slice(0, currentCheckpointState.hintLevel);
@@ -337,7 +416,11 @@ export function renderModuleView(container, {
     host.innerHTML = `
       <section class="checkpoint-card ${currentCheckpointState.solved ? 'is-solved' : ''}" aria-label="互动小挑战">
         <div class="checkpoint-head">
-          <span class="checkpoint-badge">${currentCheckpointState.solved ? '✅ 互动关卡已通关' : '🎯 动画互动挑战'}</span>
+          <span class="checkpoint-badge">${
+            currentCheckpointState.solved
+              ? (solvedIndependently ? '✅ 独立通关' : '✅ 提示辅助通关')
+              : '🎯 动画互动挑战'
+          }</span>
           ${!currentCheckpointState.solved && cp.type === 'click-atom' ? '<small style="color:var(--accent-sky);font-weight:600;">请在左侧 2D 画布上直接点击原子</small>' : ''}
         </div>
         <p class="checkpoint-prompt">${escapeHtml(cp.prompt)}</p>
@@ -410,9 +493,13 @@ export function renderModuleView(container, {
         if (picked === cp.correctChoiceId) {
           currentCheckpointState.solved = true;
           currentCheckpointState.lastWrong = false;
-          stateManager.markCheckpointDone(moduleData.id, cp.id);
-          showToast('互动关卡通关！');
+          stateManager.markCheckpointDone(moduleData.id, cp.id, {
+            hintLevel: currentCheckpointState.hintLevel,
+            wrongAttempts: currentCheckpointState.wrongAttempts
+          });
+          showToast(currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0 ? '独立通关互动关卡！' : '提示辅助通关互动关卡！');
         } else {
+          currentCheckpointState.wrongAttempts += 1;
           currentCheckpointState.lastWrong = true;
           currentCheckpointState.hintLevel = Math.min(hints.length, currentCheckpointState.hintLevel + 1);
         }
@@ -427,10 +514,14 @@ export function renderModuleView(container, {
     if (correct) {
       currentCheckpointState.solved = true;
       currentCheckpointState.lastWrong = false;
-      stateManager.markCheckpointDone(moduleData.id, cp.id);
-      showToast('精准命中！互动挑战通关 🎉');
+      stateManager.markCheckpointDone(moduleData.id, cp.id, {
+        hintLevel: currentCheckpointState.hintLevel,
+        wrongAttempts: currentCheckpointState.wrongAttempts
+      });
+      showToast(currentCheckpointState.hintLevel === 0 && currentCheckpointState.wrongAttempts === 0 ? '独立精准命中！互动挑战通关 🎉' : '精准命中（提示辅助通关）🎉');
       renderCheckpoint();
     } else {
+      currentCheckpointState.wrongAttempts += 1;
       currentCheckpointState.lastWrong = true;
       currentCheckpointState.hintLevel = Math.min((cp.hints || []).length, currentCheckpointState.hintLevel + 1);
       stage2d.revealCheckpointHint(currentCheckpointState.hintLevel);
@@ -438,13 +529,64 @@ export function renderModuleView(container, {
     }
   }
 
+  function getEffectiveEnergyProfile(step) {
+    return step?.energyProfile || moduleData.energyProfile;
+  }
+
+  function getEffectiveScene3D(step) {
+    const base = moduleData.scene3d || {};
+    const stepScene = step?.scene3d || null;
+    const id = stepScene?.id || base.id || moduleData.id;
+    const map = base.stepProgressMap;
+    const progress =
+      stepScene?.progress !== undefined
+        ? stepScene.progress
+        : Array.isArray(map) && map[stepIndex] !== undefined
+        ? map[stepIndex]
+        : (totalSteps > 1 ? stepIndex / (totalSteps - 1) : 0);
+    return {
+      id,
+      progress,
+      title: stepScene?.title || base.title || '3D 立体分子视角',
+      caption: stepScene?.caption || base.caption || '手指或鼠标拖拽 360° 旋转'
+    };
+  }
+
+  let active3DSceneId = null;
+
+  function syncScenarioUI(step) {
+    const switcher = container.querySelector('#scenario-switcher');
+    if (switcher && step?.scenarioId) {
+      switcher.querySelectorAll('.scenario-pill').forEach(btn => {
+        const isActive = btn.dataset.scenarioId === step.scenarioId;
+        btn.classList.toggle('btn-primary', isActive);
+        btn.classList.toggle('btn-secondary', !isActive);
+        btn.setAttribute('aria-pressed', String(isActive));
+      });
+    }
+    const deltaEl = container.querySelector('#energy-delta-label');
+    const effEnergy = getEffectiveEnergyProfile(step);
+    if (deltaEl) {
+      deltaEl.textContent = effEnergy?.deltaHLabel || '';
+    }
+    const eff3d = getEffectiveScene3D(step);
+    const titleEl = container.querySelector('#viewer-3d-title');
+    const capEl = container.querySelector('#viewer-3d-caption');
+    if (titleEl) titleEl.textContent = eff3d.title;
+    if (capEl) capEl.textContent = eff3d.caption;
+  }
+
   function sync3DToStep() {
+    const step = getCurrentStep();
+    const eff3d = getEffectiveScene3D(step);
+    syncScenarioUI(step);
     if (!viewer3d || !viewer3dLoaded) return;
-    const map = moduleData.scene3d?.stepProgressMap;
-    const targetT = Array.isArray(map) && map[stepIndex] !== undefined
-      ? map[stepIndex]
-      : (totalSteps > 1 ? stepIndex / (totalSteps - 1) : 0);
-    viewer3d.setProgress(targetT);
+    if (active3DSceneId !== eff3d.id) {
+      viewer3d.loadScene(eff3d.id, eff3d.progress);
+      active3DSceneId = eff3d.id;
+    } else {
+      viewer3d.setProgress(eff3d.progress);
+    }
   }
 
   function switchPane(pane) {
@@ -459,11 +601,11 @@ export function renderModuleView(container, {
       : '👆 拖拽画布 360° 观察立体构型';
 
     if (pane === '3d') {
+      const eff3d = getEffectiveScene3D(getCurrentStep());
       if (!viewer3d) {
         viewer3d = new MoleculeViewer3D(viewer3dHost);
-        const map = moduleData.scene3d?.stepProgressMap;
-        const initT = Array.isArray(map) && map[stepIndex] !== undefined ? map[stepIndex] : 0;
-        viewer3d.loadScene(moduleData.scene3d?.id || moduleData.id, initT);
+        viewer3d.loadScene(eff3d.id, eff3d.progress);
+        active3DSceneId = eff3d.id;
         viewer3dLoaded = true;
       } else {
         viewer3d.resize();
@@ -474,18 +616,20 @@ export function renderModuleView(container, {
 
   function goToStep(nextIdx, { animate = true, autoSpeak = false } = {}) {
     clearAutoAdvance();
+    hideAudioError();
     audioEngine.stop();
-    updateAudioButtonUI(false);
+    updateAudioButtonUI('idle');
 
     stepIndex = Math.max(0, Math.min(totalSteps - 1, nextIdx));
-    currentCheckpointState = { solved: false, hintLevel: 0, lastWrong: false };
+    currentCheckpointState = { solved: false, hintLevel: 0, wrongAttempts: 0, lastWrong: false };
 
     stateManager.markStepVisited(moduleData.id, stepIndex, totalSteps);
     const step = getCurrentStep();
     const mode = stateManager.getState().mode;
+    const effEnergy = getEffectiveEnergyProfile(step);
 
     stage2d.renderStep(stepIndex, { mode, animate });
-    energyChart.render(moduleData.energyProfile, step.energyX ?? (stepIndex / Math.max(1, totalSteps - 1)) * 90 + 5);
+    energyChart.render(effEnergy, step.energyX ?? (stepIndex / Math.max(1, totalSteps - 1)) * 90 + 5);
     sync3DToStep();
     renderStepDots();
     renderNarration();
@@ -509,6 +653,13 @@ export function renderModuleView(container, {
     }
   });
 
+  // Scenario switcher (e.g. E2 vs E1)
+  container.querySelector('#scenario-switcher')?.addEventListener('click', e => {
+    const btn = e.target.closest('[data-scenario-step]');
+    if (!btn) return;
+    goToStep(Number(btn.dataset.scenarioStep));
+  });
+
   // UI Button Listeners
   container.querySelector('#btn-back-home')?.addEventListener('click', () => onBackHome());
   container.querySelector('#btn-module-qr')?.addEventListener('click', () => onOpenQR(moduleData.id));
@@ -523,25 +674,50 @@ export function renderModuleView(container, {
     const st = audioEngine.getState();
     if (st.playing) {
       clearAutoAdvance();
-      audioEngine.stop();
-      highlightSentence(-1);
-      updateAudioButtonUI(false);
+      if (audioEngine.pause()) {
+        updateAudioButtonUI('paused');
+        updateAudioSourceBadge();
+      }
+    } else if (st.paused) {
+      if (audioEngine.resume()) {
+        updateAudioButtonUI('playing');
+        updateAudioSourceBadge();
+      } else {
+        speakCurrentStep(false);
+      }
     } else {
       speakCurrentStep(false);
     }
   });
 
+  stopBtn?.addEventListener('click', () => {
+    clearAutoAdvance();
+    if (stateManager.getState().autoPlay) {
+      stateManager.setAudioSettings({ autoPlay: false });
+    }
+    audioEngine.stop();
+    highlightSentence(-1);
+    updateAudioButtonUI('idle');
+    updateAudioSourceBadge();
+  });
+
+  container.querySelector('#btn-retry-voice')?.addEventListener('click', () => {
+    speakCurrentStep(false);
+  });
+
   autoPlayBtn.addEventListener('click', () => {
     const nextAuto = !stateManager.getState().autoPlay;
     stateManager.setAudioSettings({ autoPlay: nextAuto });
-    updateAudioButtonUI(audioEngine.getState().playing);
+    const st = audioEngine.getState();
+    updateAudioButtonUI(st.playing ? 'playing' : st.paused ? 'paused' : 'idle');
     if (nextAuto) {
       speakCurrentStep(true);
     } else {
       clearAutoAdvance();
       audioEngine.stop();
       highlightSentence(-1);
-      updateAudioButtonUI(false);
+      updateAudioButtonUI('idle');
+      updateAudioSourceBadge();
     }
   });
 
@@ -555,6 +731,11 @@ export function renderModuleView(container, {
   container.querySelector('#btn-next-mod')?.addEventListener('click', () => onOpenModule(adjacent.next.id));
   container.querySelector('#btn-finish-report')?.addEventListener('click', () => onOpenReport());
 
+  // Update audio badge once async manifest fetch resolves (F14)
+  const unsubManifest = audioEngine.onManifestReady(() => {
+    updateAudioSourceBadge();
+  });
+
   // React to global Mode / Theme switches live!
   const unsubState = stateManager.subscribe((st, changeType) => {
     if (changeType === 'mode') {
@@ -564,8 +745,9 @@ export function renderModuleView(container, {
         speakCurrentStep(st.autoPlay);
       }
     } else if (changeType === 'theme') {
+      const curStep = getCurrentStep();
       stage2d.renderStep(stepIndex, { mode: st.mode, animate: false });
-      energyChart.render(moduleData.energyProfile, getCurrentStep().energyX ?? 10);
+      energyChart.render(getEffectiveEnergyProfile(curStep), curStep.energyX ?? 10);
       if (viewer3d) viewer3d.resize();
     }
   });
@@ -593,6 +775,7 @@ export function renderModuleView(container, {
     clearAutoAdvance();
     audioEngine.stop();
     stateManager.setAudioSettings({ autoPlay: false });
+    unsubManifest();
     unsubState();
     window.removeEventListener('keydown', onKeyDown);
     if (stage2d) stage2d.destroy();

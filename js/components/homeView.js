@@ -59,12 +59,12 @@ export function renderHomeView(container, { modules, onOpenModule, onOpenQR, onO
           </div>
           <div class="hero-stats-meta">
             <h3>${state.studentName ? `${escapeHtml(state.studentName)} 的学习进度` : '我的本地学习进度'}</h3>
-            <p>已完成 <strong>${stats.completedModules}/${stats.totalModules}</strong> 个专题 · 测验答对 <strong>${stats.totalQuizScore}/${stats.totalQuizPossible}</strong> 题</p>
+            <p>已掌握 <strong>${stats.masteredModules}/${stats.totalModules}</strong> 专题 · 已浏览 <strong>${stats.browsedModules}/${stats.totalModules}</strong> · 测验最佳 <strong>${stats.totalQuizScore}/${stats.totalQuizPossible}</strong></p>
             <p style="margin-top:3px;">当前讲解模式：<strong>${MODE_META[state.mode].icon} ${MODE_META[state.mode].label}</strong></p>
           </div>
         </div>
         <div class="hero-stats-footer">
-          <button type="button" class="btn btn-secondary btn-sm" id="hero-report-btn">📄 生成成绩单截图</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="hero-report-btn">📄 成绩单与学习者切换</button>
           <button type="button" class="btn btn-ghost btn-sm" id="hero-glossary-btn">📖 零基础词典</button>
         </div>
       </div>
@@ -130,9 +130,11 @@ export function renderHomeView(container, { modules, onOpenModule, onOpenQR, onO
       const prog = stateManager.getModuleProgress(mod);
       const isFoundation = mod.order <= 0;
       let statusHtml = '';
-      if (prog.completed) {
+      if (prog.mastered) {
         statusHtml = `<span class="module-status-pill is-done">✓ 已掌握${prog.quizBest !== null ? ` · ${prog.quizBest}/${prog.quizTotal}` : ''}</span>`;
-      } else if (prog.visitedSteps.length > 0) {
+      } else if (prog.browseCompleted && !prog.quizPassed) {
+        statusHtml = `<span class="module-status-pill is-progress">${prog.quizTaken ? `测验未达标 ${prog.quizBest}/${prog.quizTotal}` : '已浏览 · 待测验'}</span>`;
+      } else if (prog.visitedSteps.length > 0 || prog.quizTaken) {
         statusHtml = `<span class="module-status-pill is-progress">学习中 ${prog.percent}%</span>`;
       } else {
         statusHtml = `<span class="module-badge">${DIFFICULTY_LABELS[mod.difficulty] || '核心'}</span>`;

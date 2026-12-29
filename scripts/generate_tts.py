@@ -206,8 +206,8 @@ def main() -> int:
     )
     parser.add_argument(
         "--voice",
-        default=os.environ.get("GOOGLE_TTS_VOICE", "cmn-CN-Wavenet-A"),
-        help="Google Cloud TTS voice name (used only when GOOGLE_TTS_API_KEY is set)",
+        default=os.environ.get("GOOGLE_TTS_VOICE") or "cmn-CN-Wavenet-A",
+        help="Google Cloud TTS voice name when GOOGLE_TTS_API_KEY is set (default: cmn-CN-Wavenet-A; e.g. cmn-CN-Neural2-A)",
     )
     parser.add_argument(
         "--force",

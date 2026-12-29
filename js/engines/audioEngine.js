@@ -2,6 +2,12 @@
  * Dual-tier Audio Narration Engine for Organic Mechanisms Lab.
  * Priority 1: Pre-generated Google TTS MP3 clips from ./audio/manifest.json
  * Priority 2: Browser Web Speech API (zh-CN) sentence-by-sentence fallback
+ *
+ * Reliability guarantees (F12, F13, F14):
+ * - Non-blocking manifest fetch with AbortController + timeout (never stalls first paint).
+ * - True 3-state playback: playing / paused / idle (pause preserves MP3 currentTime).
+ * - Explicit onError callback when MP3 & Web Speech both fail or are blocked
+ *   (NEVER fires onEnd on playback failure, preventing silent auto-advance).
  */
 
 // 1-sample silent PCM WAV data URI for unlocking iOS Safari / WeChat audio playback
@@ -26,6 +32,10 @@ export function normalizeChemicalSpeech(rawText) {
     [/δ-|δ−|δ–|𝛿-|δ⁻/g, '德尔塔负'],
     [/过渡态\s*[（(]?\s*‡\s*[)）]?/g, '过渡态'],
     [/‡/g, '过渡态'],
+    // Unambiguous locant pronunciation (F01)
+    [/2-溴丙烷[（(]\s*溴连在\s*2\s*号碳上\s*[)）]/g, '溴连在二号碳上的溴丙烷'],
+    [/2-溴丙烷/g, '溴连在二号碳上的溴丙烷'],
+    [/2-溴丁烷/g, '溴连在二号碳上的溴丁烷'],
     // Ions & radicals
     [/HO⁻|OH⁻|HO-|OH-/g, '氢氧根离子'],
     [/H₃O⁺/g, '水合氢离子'],
@@ -103,13 +113,18 @@ export function splitNarrationSentences(text) {
 }
 
 export class AudioEngine {
-  constructor(manifestUrl = './audio/manifest.json') {
+  constructor(manifestUrl = './audio/manifest.json', options = {}) {
     this.manifestUrl = manifestUrl;
+    this.manifestTimeoutMs = Math.max(200, Number(options.manifestTimeoutMs) || 3500);
+    this.mp3LoadTimeoutMs = Math.max(500, Number(options.mp3LoadTimeoutMs) || 6000);
     this.manifest = { generatedAt: null, engine: 'none', clipCount: 0, clips: {} };
     this._manifestLoaded = false;
+    this.manifestStatus = 'loading'; // 'loading' | 'loaded' | 'timeout' | 'error'
+    this._manifestListeners = new Set();
 
     this._audio = null;
     this._audioHandlers = null;
+    this._mp3LoadTimer = null;
     this._utterance = null;
     this._unlocked = false;
     this._sessionId = 0;
@@ -118,6 +133,7 @@ export class AudioEngine {
     this.isPlaying = false;
     this.isPaused = false;
     this.sourceType = 'idle'; // 'google-mp3' | 'browser-tts' | 'idle'
+    this.lastError = null;
 
     this._cachedVoices = [];
     this._ttsResumeContext = null;
@@ -146,14 +162,70 @@ export class AudioEngine {
     }
   }
 
+  onManifestReady(listener) {
+    if (typeof listener !== 'function') return () => {};
+    if (this._manifestLoaded) {
+      try {
+        listener(this.manifest, this.manifestStatus);
+      } catch {
+        // ignore
+      }
+      return () => {};
+    }
+    this._manifestListeners.add(listener);
+    return () => this._manifestListeners.delete(listener);
+  }
+
+  _notifyManifestListeners() {
+    for (const fn of this._manifestListeners) {
+      try {
+        fn(this.manifest, this.manifestStatus);
+      } catch {
+        // ignore
+      }
+    }
+    this._manifestListeners.clear();
+  }
+
   async _loadManifest() {
     if (typeof fetch !== 'function') {
       this._manifestLoaded = true;
+      this.manifestStatus = 'error';
+      this._notifyManifestListeners();
       return this.manifest;
     }
+
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    let timerId = null;
+    let timedOut = false;
+
+    const timeoutPromise = new Promise((resolve) => {
+      timerId = setTimeout(() => {
+        timedOut = true;
+        try {
+          controller?.abort();
+        } catch {
+          // ignore
+        }
+        resolve(null);
+      }, this.manifestTimeoutMs);
+    });
+
     try {
-      const resp = await fetch(this.manifestUrl, { cache: 'no-cache' });
-      if (resp.ok) {
+      const fetchPromise = fetch(this.manifestUrl, {
+        cache: 'no-cache',
+        signal: controller?.signal,
+      }).catch(() => null);
+
+      const resp = await Promise.race([fetchPromise, timeoutPromise]);
+      if (timerId !== null) {
+        clearTimeout(timerId);
+        timerId = null;
+      }
+
+      if (timedOut) {
+        this.manifestStatus = 'timeout';
+      } else if (resp && resp.ok) {
         const data = await resp.json();
         if (data && typeof data === 'object' && data.clips && typeof data.clips === 'object') {
           this.manifest = {
@@ -162,18 +234,25 @@ export class AudioEngine {
             clipCount: Number(data.clipCount ?? Object.keys(data.clips).length) || 0,
             clips: data.clips,
           };
+          this.manifestStatus = 'loaded';
+        } else {
+          this.manifestStatus = 'error';
         }
+      } else {
+        this.manifestStatus = 'error';
       }
     } catch {
-      // Missing manifest or file:// origin: gracefully fall back to browser TTS
+      this.manifestStatus = timedOut ? 'timeout' : 'error';
     } finally {
+      if (timerId !== null) clearTimeout(timerId);
       this._manifestLoaded = true;
+      this._notifyManifestListeners();
     }
     return this.manifest;
   }
 
   /**
-   * Resolves once the initial manifest fetch attempt has settled.
+   * Resolves once the initial manifest fetch attempt has settled (bounded by manifestTimeoutMs).
    */
   async ready() {
     return this._readyPromise;
@@ -188,17 +267,22 @@ export class AudioEngine {
 
     try {
       const audio = this._ensureAudioElement();
-      if (audio && audio.paused && !this.isPlaying) {
+      if (audio && audio.paused && !this.isPlaying && !this.isPaused) {
+        const unlockSession = this._sessionId;
         audio.src = SILENT_WAV_DATA_URI;
         audio.volume = 0.01;
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            audio.pause();
-            audio.currentTime = 0;
-            audio.volume = 1.0;
+            if (this._sessionId === unlockSession && !this.isPlaying && !this.isPaused) {
+              audio.pause();
+              audio.currentTime = 0;
+              audio.volume = 1.0;
+            }
           }).catch(() => {
-            audio.volume = 1.0;
+            if (this._sessionId === unlockSession) {
+              audio.volume = 1.0;
+            }
           });
         } else {
           audio.volume = 1.0;
@@ -235,7 +319,15 @@ export class AudioEngine {
     return this._audio;
   }
 
+  _clearMp3LoadTimer() {
+    if (this._mp3LoadTimer !== null) {
+      clearTimeout(this._mp3LoadTimer);
+      this._mp3LoadTimer = null;
+    }
+  }
+
   _detachAudioListeners() {
+    this._clearMp3LoadTimer();
     if (!this._audio || !this._audioHandlers) return;
     for (const [evt, fn] of Object.entries(this._audioHandlers)) {
       this._audio.removeEventListener(evt, fn);
@@ -301,7 +393,8 @@ export class AudioEngine {
   }
 
   /**
-   * Plays step narration with Google TTS MP3 priority and seamless Web Speech API fallback.
+   * Plays step narration with Google TTS MP3 priority and Web Speech API fallback.
+   * Calls onEnd ONLY when playback truly finishes; calls onError when neither engine can speak.
    */
   async playStepAudio({
     audioId,
@@ -309,10 +402,12 @@ export class AudioEngine {
     rate,
     onStart,
     onEnd,
+    onError,
     onSentenceIndex,
     onSourceChange,
   } = {}) {
     this.stop();
+    this.lastError = null;
     const sessionId = ++this._sessionId;
 
     const effectiveRate =
@@ -326,23 +421,24 @@ export class AudioEngine {
         this._readyPromise,
         new Promise((resolve) => setTimeout(resolve, 600)),
       ]);
-      if (sessionId !== this._sessionId) return;
+      if (sessionId !== this._sessionId) return { ok: false, canceled: true };
     }
 
     const sentences = splitNarrationSentences(text);
     const clipUrl = audioId && this.manifest?.clips?.[audioId];
 
     if (clipUrl) {
-      const started = await this._playGoogleMp3({
+      const mp3Result = await this._playGoogleMp3({
         sessionId,
         clipUrl,
         sentences,
         rate: effectiveRate,
         onStart,
         onEnd,
+        onError,
         onSentenceIndex,
         onSourceChange,
-        onFallback: () => {
+        onFallback: (mp3Err) => {
           if (sessionId !== this._sessionId) return;
           this._playBrowserTTS({
             sessionId,
@@ -350,25 +446,58 @@ export class AudioEngine {
             rate: this.playbackRate,
             onStart,
             onEnd,
+            onError,
             onSentenceIndex,
             onSourceChange,
+            priorError: mp3Err,
           });
         },
       });
-      if (started || sessionId !== this._sessionId) {
-        return;
+      if (sessionId !== this._sessionId) {
+        return { ok: false, canceled: true };
       }
+      if (mp3Result.started) {
+        return { ok: true, source: 'google-mp3' };
+      }
+      if (mp3Result.reason === 'not-allowed') {
+        const errObj = {
+          code: 'not-allowed',
+          source: 'google-mp3',
+          message: '浏览器阻止了自动播放，请点击「听讲解」手动播放或阅读文字旁白。',
+        };
+        this.lastError = errObj;
+        this.isPlaying = false;
+        this.isPaused = false;
+        this.sourceType = 'idle';
+        onSourceChange?.('error');
+        onError?.(errObj);
+        return { ok: false, error: errObj };
+      }
+      // Otherwise fall through to Browser TTS fallback
+      return this._playBrowserTTS({
+        sessionId,
+        sentences,
+        rate: effectiveRate,
+        onStart,
+        onEnd,
+        onError,
+        onSentenceIndex,
+        onSourceChange,
+        priorError: mp3Result.reason || 'mp3-failed',
+      });
     }
 
     // Priority 2: Browser Web Speech API fallback
-    this._playBrowserTTS({
+    return this._playBrowserTTS({
       sessionId,
       sentences,
       rate: effectiveRate,
       onStart,
       onEnd,
+      onError,
       onSentenceIndex,
       onSourceChange,
+      priorError: 'no-mp3-clip',
     });
   }
 
@@ -384,7 +513,7 @@ export class AudioEngine {
     onFallback,
   }) {
     const audio = this._ensureAudioElement();
-    if (!audio) return Promise.resolve(false);
+    if (!audio) return Promise.resolve({ started: false, reason: 'no-audio-element' });
 
     // Build proportional character thresholds for smooth caption syncing
     const weights = sentences.map((s) => Math.max(1, s.replace(/\s+/g, '').length));
@@ -397,10 +526,18 @@ export class AudioEngine {
     }
 
     let started = false;
+    let settled = false;
     let fellBack = false;
     let lastSentenceIdx = -1;
 
-    const triggerFallback = () => {
+    const finishInit = (result) => {
+      if (settled) return;
+      settled = true;
+      this._clearMp3LoadTimer();
+      resolveInit(result);
+    };
+
+    const triggerFallback = (reason) => {
       if (fellBack || sessionId !== this._sessionId) return;
       fellBack = true;
       this._detachAudioListeners();
@@ -411,10 +548,13 @@ export class AudioEngine {
       }
       this.isPlaying = false;
       this.isPaused = false;
-      onFallback?.();
+      onFallback?.(reason);
     };
 
+    let resolveInit;
     return new Promise((resolve) => {
+      resolveInit = resolve;
+
       const onTimeUpdate = () => {
         if (sessionId !== this._sessionId) return;
         if (sentences.length === 0) return;
@@ -431,6 +571,7 @@ export class AudioEngine {
 
       const onPlaying = () => {
         if (sessionId !== this._sessionId) return;
+        this._clearMp3LoadTimer();
         this.isPlaying = true;
         this.isPaused = false;
         this.sourceType = 'google-mp3';
@@ -442,7 +583,7 @@ export class AudioEngine {
             lastSentenceIdx = 0;
             onSentenceIndex?.(0);
           }
-          resolve(true);
+          finishInit({ started: true });
         }
       };
 
@@ -453,17 +594,27 @@ export class AudioEngine {
         this.isPaused = false;
         this.sourceType = 'idle';
         onSourceChange?.('idle');
-        onEnd?.();
+        onEnd?.({ ok: true, source: 'google-mp3' });
       };
 
-      const onError = () => {
+      const onMediaError = () => {
         if (sessionId !== this._sessionId) return;
         if (!started) {
           this._detachAudioListeners();
-          resolve(false);
+          finishInit({ started: false, reason: 'media-error' });
         } else {
-          triggerFallback();
+          triggerFallback('media-error');
         }
+      };
+
+      const onStalled = () => {
+        if (sessionId !== this._sessionId || started || this.isPaused) return;
+        this._clearMp3LoadTimer();
+        this._mp3LoadTimer = setTimeout(() => {
+          if (sessionId !== this._sessionId || started) return;
+          this._detachAudioListeners();
+          finishInit({ started: false, reason: 'stalled' });
+        }, Math.min(2500, this.mp3LoadTimeoutMs));
       };
 
       this._detachAudioListeners();
@@ -471,11 +622,24 @@ export class AudioEngine {
         timeupdate: onTimeUpdate,
         playing: onPlaying,
         ended: onEnded,
-        error: onError,
+        error: onMediaError,
+        stalled: onStalled,
       };
       for (const [evt, fn] of Object.entries(this._audioHandlers)) {
         audio.addEventListener(evt, fn);
       }
+
+      // Guard against indefinite MP3 buffering hang
+      this._mp3LoadTimer = setTimeout(() => {
+        if (sessionId !== this._sessionId || started) return;
+        this._detachAudioListeners();
+        try {
+          audio.pause();
+        } catch {
+          // ignore
+        }
+        finishInit({ started: false, reason: 'load-timeout' });
+      }, this.mp3LoadTimeoutMs);
 
       try {
         audio.pause();
@@ -487,24 +651,25 @@ export class AudioEngine {
         if (playPromise && typeof playPromise.catch === 'function') {
           playPromise.catch((err) => {
             if (sessionId !== this._sessionId) {
-              resolve(false);
+              finishInit({ started: false, reason: 'canceled' });
               return;
             }
             if (err && err.name === 'AbortError') {
-              resolve(false);
+              finishInit({ started: false, reason: 'canceled' });
               return;
             }
+            const reason = err && err.name === 'NotAllowedError' ? 'not-allowed' : 'play-rejected';
             if (!started) {
               this._detachAudioListeners();
-              resolve(false);
+              finishInit({ started: false, reason });
             } else {
-              triggerFallback();
+              triggerFallback(reason);
             }
           });
         }
       } catch {
         this._detachAudioListeners();
-        resolve(false);
+        finishInit({ started: false, reason: 'play-exception' });
       }
     });
   }
@@ -515,33 +680,63 @@ export class AudioEngine {
     rate,
     onStart,
     onEnd,
+    onError,
     onSentenceIndex,
     onSourceChange,
     startIdx = 0,
+    priorError = null,
+    succeededSoFar = 0,
   }) {
-    if (
-      typeof window === 'undefined' ||
-      !('speechSynthesis' in window) ||
-      typeof SpeechSynthesisUtterance === 'undefined' ||
-      sentences.length === 0
-    ) {
+    const emitFailure = (code, reason, message) => {
+      if (sessionId !== this._sessionId) return { ok: false, canceled: true };
+      const errObj = { code, reason, priorError, source: 'browser-tts', message };
+      this.lastError = errObj;
+      this._utterance = null;
+      this._ttsResumeContext = null;
       this.isPlaying = false;
       this.isPaused = false;
       this.sourceType = 'idle';
-      onSourceChange?.('idle');
-      onEnd?.();
-      return;
+      onSourceChange?.('error');
+      onError?.(errObj);
+      return { ok: false, error: errObj };
+    };
+
+    const synthObj =
+      typeof window !== 'undefined' && 'speechSynthesis' in window
+        ? window.speechSynthesis
+        : typeof globalThis !== 'undefined' && 'speechSynthesis' in globalThis
+        ? globalThis.speechSynthesis
+        : null;
+    const UtteranceCtor =
+      typeof SpeechSynthesisUtterance !== 'undefined'
+        ? SpeechSynthesisUtterance
+        : typeof globalThis !== 'undefined'
+        ? globalThis.SpeechSynthesisUtterance
+        : undefined;
+
+    if (!synthObj || typeof synthObj.speak !== 'function' || typeof UtteranceCtor === 'undefined') {
+      return emitFailure(
+        'audio-unavailable',
+        'no-speech-synthesis',
+        '语音不可用（当前浏览器不支持语音合成且未加载到 MP3），请直接阅读文字旁白或点击重试。'
+      );
     }
 
-    const synth = window.speechSynthesis;
+    if (sentences.length === 0) {
+      return emitFailure('empty-text', 'empty-narration', '当前步骤暂无可朗读的旁白文本。');
+    }
+
     try {
-      synth.cancel();
+      synthObj.cancel?.();
     } catch {
       // ignore
     }
 
     const voice = this._selectBestZhVoice();
-    let hasNotifiedStart = startIdx > 0;
+    let hasNotifiedStart = startIdx > 0 && succeededSoFar > 0;
+    let succeededCount = succeededSoFar;
+    let failedCount = 0;
+    let lastTtsErr = null;
 
     const speakSentence = (idx) => {
       if (sessionId !== this._sessionId) return;
@@ -551,8 +746,17 @@ export class AudioEngine {
         this.isPlaying = false;
         this.isPaused = false;
         this.sourceType = 'idle';
-        onSourceChange?.('idle');
-        onEnd?.();
+        if (succeededCount > 0) {
+          onSourceChange?.('idle');
+          onEnd?.({ ok: true, source: 'browser-tts', succeededCount, failedCount });
+        } else {
+          const code = lastTtsErr === 'not-allowed' ? 'not-allowed' : 'tts-all-failed';
+          const msg =
+            code === 'not-allowed'
+              ? '浏览器阻止了语音朗读，请点击「听讲解」手动重试或直接阅读文字旁白。'
+              : `语音不可用（${lastTtsErr || 'voice-unavailable'}），可直接阅读文字旁白或点击重试。`;
+          emitFailure(code, lastTtsErr || 'voice-unavailable', msg);
+        }
         return;
       }
 
@@ -560,8 +764,10 @@ export class AudioEngine {
         sessionId,
         sentences,
         currentIdx: idx,
+        succeededSoFar: succeededCount,
         onStart,
         onEnd,
+        onError,
         onSentenceIndex,
         onSourceChange,
       };
@@ -572,7 +778,7 @@ export class AudioEngine {
         return;
       }
 
-      const utter = new SpeechSynthesisUtterance(spokenText);
+      const utter = new UtteranceCtor(spokenText);
       utter.lang = voice?.lang || 'zh-CN';
       if (voice) utter.voice = voice;
       utter.rate = this.playbackRate || rate || 1.0;
@@ -594,38 +800,48 @@ export class AudioEngine {
 
       utter.onend = () => {
         if (sessionId !== this._sessionId) return;
+        succeededCount++;
+        if (!hasNotifiedStart) {
+          hasNotifiedStart = true;
+          onSourceChange?.('browser-tts');
+          onStart?.();
+        }
         speakSentence(idx + 1);
       };
 
       utter.onerror = (ev) => {
         if (sessionId !== this._sessionId) return;
-        if (ev?.error === 'canceled' || ev?.error === 'interrupted') return;
-        // Skip failed sentence cleanly instead of locking UI
+        const errCode = ev?.error || 'synthesis-failed';
+        if (errCode === 'canceled' || errCode === 'interrupted') return;
+        failedCount++;
+        lastTtsErr = errCode;
+        // If autoplay permission was denied, fail fast instead of looping all sentences
+        if (errCode === 'not-allowed') {
+          emitFailure(
+            'not-allowed',
+            'not-allowed',
+            '浏览器阻止了语音自动朗读，请点击「听讲解」手动播放或阅读文字旁白。'
+          );
+          return;
+        }
         speakSentence(idx + 1);
       };
 
       try {
-        synth.speak(utter);
+        synthObj.speak(utter);
       } catch {
-        this.isPlaying = false;
-        this.isPaused = false;
-        this.sourceType = 'idle';
-        onSourceChange?.('idle');
-        onEnd?.();
+        failedCount++;
+        lastTtsErr = 'speak-exception';
+        emitFailure(
+          'tts-exception',
+          'speak-exception',
+          '浏览器语音合成调用失败，请直接阅读文字旁白或点击重试。'
+        );
       }
     };
 
-    // Emit initial state synchronously so UI updates cleanly even if browser delays onstart
-    this.isPlaying = true;
-    this.isPaused = false;
-    this.sourceType = 'browser-tts';
-    if (!hasNotifiedStart) {
-      hasNotifiedStart = true;
-      onSourceChange?.('browser-tts');
-      onStart?.();
-    }
-    onSentenceIndex?.(startIdx);
     speakSentence(startIdx);
+    return { ok: true, source: 'browser-tts' };
   }
 
   /**
@@ -686,8 +902,12 @@ export class AudioEngine {
     }
   }
 
+  /**
+   * True pause without resetting playback position (F12).
+   * Returns true if playback transitioned to paused state.
+   */
   pause() {
-    if (!this.isPlaying || this.isPaused) return;
+    if (!this.isPlaying || this.isPaused) return false;
     if (this.sourceType === 'google-mp3' && this._audio) {
       try {
         this._audio.pause();
@@ -696,6 +916,7 @@ export class AudioEngine {
       }
       this.isPlaying = false;
       this.isPaused = true;
+      return true;
     } else if (this.sourceType === 'browser-tts' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       try {
         window.speechSynthesis.pause();
@@ -704,11 +925,17 @@ export class AudioEngine {
       }
       this.isPlaying = false;
       this.isPaused = true;
+      return true;
     }
+    return false;
   }
 
+  /**
+   * Resumes paused MP3 from exact currentTime, or resumes Browser TTS
+   * (with sentence-level fallback on browsers where speechSynthesis.resume() is a no-op).
+   */
   resume() {
-    if (!this.isPaused) return;
+    if (!this.isPaused) return false;
     if (this.sourceType === 'google-mp3' && this._audio) {
       this.isPaused = false;
       this.isPlaying = true;
@@ -719,6 +946,7 @@ export class AudioEngine {
           this.isPaused = true;
         });
       }
+      return true;
     } else if (this.sourceType === 'browser-tts' && typeof window !== 'undefined' && 'speechSynthesis' in window) {
       this.isPaused = false;
       this.isPlaying = true;
@@ -734,17 +962,22 @@ export class AudioEngine {
               rate: this.playbackRate,
               onStart: ctx.onStart,
               onEnd: ctx.onEnd,
+              onError: ctx.onError,
               onSentenceIndex: ctx.onSentenceIndex,
               onSourceChange: ctx.onSourceChange,
               startIdx: ctx.currentIdx,
+              succeededSoFar: ctx.succeededSoFar || 0,
             });
           }
         }
+        return true;
       } catch {
         this.isPlaying = false;
         this.isPaused = false;
+        return false;
       }
     }
+    return false;
   }
 
   stop() {
@@ -801,15 +1034,12 @@ export class AudioEngine {
     return {
       playing: this.isPlaying,
       paused: this.isPaused,
-      sourceType: this.sourceType,
+      source: this.sourceType,
       rate: this.playbackRate,
-      hasPreGeneratedAudio: Boolean(
-        this.manifest &&
-          this.manifest.clips &&
-          Object.keys(this.manifest.clips).length > 0
-      ),
+      manifestLoaded: this._manifestLoaded,
+      manifestStatus: this.manifestStatus,
+      clipCount: this.manifest?.clipCount || 0,
+      lastError: this.lastError,
     };
   }
 }
-
-export default AudioEngine;

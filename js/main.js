@@ -115,6 +115,11 @@ function initHeaderControls() {
       if (!currentModuleId) {
         renderRoute(); // Re-render home cards with new mode summaries
       }
+    } else if (changeType === 'profile') {
+      // Keep home progress cards in sync when switching learners inside modal
+      if (!currentModuleId) {
+        renderRoute();
+      }
     }
   });
 
@@ -134,11 +139,13 @@ function initHeaderControls() {
   });
 }
 
-async function bootstrap() {
+function bootstrap() {
   initHeaderControls();
-  await audioEngine.ready();
   window.addEventListener('hashchange', renderRoute);
+  // Render text, 2D/3D stage, and navigation immediately without blocking on audio manifest (F14)
   renderRoute();
+  // Manifest loads asynchronously in the background with timeout protection
+  audioEngine.ready().catch(() => {});
 }
 
 bootstrap();

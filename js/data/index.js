@@ -28,10 +28,37 @@ function normalizeStep(step) {
   };
 }
 
+function normalizeQuizQuestion(q) {
+  const options = Array.isArray(q.options) ? q.options : [];
+  const optionItems = options.map((opt, idx) => {
+    if (opt && typeof opt === 'object') {
+      return {
+        id: opt.id || `${q.id}-opt-${idx}`,
+        text: String(opt.text ?? ''),
+        originalIndex: idx
+      };
+    }
+    return {
+      id: `${q.id}-opt-${idx}`,
+      text: String(opt ?? ''),
+      originalIndex: idx
+    };
+  });
+  const correctOptionId =
+    q.correctOptionId ||
+    (optionItems[q.correctIndex] ? optionItems[q.correctIndex].id : null);
+  return {
+    ...q,
+    optionItems,
+    correctOptionId
+  };
+}
+
 function normalizeModule(mod) {
   return {
     ...mod,
-    steps: Array.isArray(mod.steps) ? mod.steps.map(normalizeStep) : []
+    steps: Array.isArray(mod.steps) ? mod.steps.map(normalizeStep) : [],
+    quiz: Array.isArray(mod.quiz) ? mod.quiz.map(normalizeQuizQuestion) : []
   };
 }
 
