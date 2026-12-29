@@ -268,16 +268,21 @@ export class AudioEngine {
     try {
       const audio = this._ensureAudioElement();
       if (audio && audio.paused && !this.isPlaying && !this.isPaused) {
+        const unlockSession = this._sessionId;
         audio.src = SILENT_WAV_DATA_URI;
         audio.volume = 0.01;
         const p = audio.play();
         if (p && typeof p.then === 'function') {
           p.then(() => {
-            audio.pause();
-            audio.currentTime = 0;
-            audio.volume = 1.0;
+            if (this._sessionId === unlockSession && !this.isPlaying && !this.isPaused) {
+              audio.pause();
+              audio.currentTime = 0;
+              audio.volume = 1.0;
+            }
           }).catch(() => {
-            audio.volume = 1.0;
+            if (this._sessionId === unlockSession) {
+              audio.volume = 1.0;
+            }
           });
         } else {
           audio.volume = 1.0;

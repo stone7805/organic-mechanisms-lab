@@ -260,7 +260,7 @@ export const MECHANISMS_PART2 = [
             { x: 34, y: 88, label: 'TS1 ‡ (离去)', labelEn: 'TS1 (RDS)', isTS: true },
             { x: 58, y: 56, label: '叔碳正离子', labelEn: '3° C⁺ Int.', isIntermediate: true },
             { x: 78, y: 70, label: 'TS2 ‡ (失H⁺)', labelEn: 'TS2', isTS: true },
-            { x: 94, y: 24, label: '异丁烯 + H₃O⁺', labelEn: 'Isobutylene' }
+            { x: 94, y: 34, label: '异丁烯 + H₃O⁺', labelEn: 'Isobutylene' }
           ],
           activationEnergyLabel: 'Ea1 (C–Br 断键)',
           deltaHLabel: 'E1 情境：两步双峰（含叔碳正离子中间体谷）'
@@ -851,7 +851,7 @@ export const MECHANISMS_PART2 = [
             { id: 'c1', el: 'C', x: 356, y: 214, label: 'C', zhLabel: '四面体碳', charge: '', partial: '', lonePairs: [], role: '四面体中间体中心', hint: '四个单键满满当当，必须挑一个最容易离开的基团推下车！', hands: 4, opacity: 1 },
             { id: 'o1', el: 'O', x: 356, y: 116, label: 'O', zhLabel: '羟基氧', charge: '', partial: '', lonePairs: ['right', 'top'], role: '电中性羟基氧', hint: '已经变成中性 –OH（2 键 + 2 对孤对电子），下一步它将用孤对电子帮我们重建 C=O 双键！', hands: 2, opacity: 1 },
             { id: 'hc', el: 'H', x: 274, y: 98, label: 'H', zhLabel: '催化质子', charge: '', partial: '', lonePairs: [], role: '催化氢', hint: '暂时留在上方氧原子上。', hands: 1, opacity: 1 },
-            { id: 'o2', el: 'O', x: 424, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['bottom', 'right'], role: '即将质子化的羟基氧', hint: '普通 –OH 很难离去；接过 H⁺ 变成带正电的 –OH₂⁺ 后，断 C–O 键时就能以中性水分子 H₂O 顺利离开！', hands: 2, opacity: 1, highlight: '#D97706' },
+            { id: 'o2', el: 'O', x: 424, y: 294, label: 'O', zhLabel: '酸羟基氧', charge: '', partial: '', lonePairs: ['top-right', 'right'], role: '即将质子化的羟基氧', hint: '普通 –OH 很难离去；接过 H⁺ 变成带正电的 –OH₂⁺ 后，断 C–O 键时就能以中性水分子 H₂O 顺利离开！', hands: 2, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 360, y: 334, label: 'H', zhLabel: '酸羟基氢', charge: '', partial: '', lonePairs: [], role: '乙酸羟基氢', hint: '即将和转过来的醇氢会合组成 –OH₂⁺ 并最终以 H₂O 离去！', hands: 1, opacity: 1 },
             { id: 'o3', el: 'O', x: 474, y: 186, label: 'O', zhLabel: '带正电醇氧', charge: '+', partial: '', lonePairs: ['top'], role: '质子化醇氧', hint: '刚伸出孤对电子成键而形成 3 键 + 1 对孤对电子（形式电荷 +1），正想把多余的 H⁺ 转手送出去。', hands: 3, opacity: 1 },
             { id: 'et', el: 'R', x: 598, y: 132, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '乙基', hint: '已经稳稳接在酯的雏形上。', hands: 1, opacity: 1 },
@@ -900,7 +900,7 @@ export const MECHANISMS_PART2 = [
             { id: 'o2', el: 'O', x: 436, y: 298, label: 'O', zhLabel: '质子化羟基氧', charge: '+', partial: '', lonePairs: ['bottom-left'], role: '带正电优良离去基团 –OH₂⁺', hint: '看清楚！它尚连在碳上时为带 +1 电荷的 –OH₂⁺（3 键 + 1 对孤对电子）；C–O 键断裂获得电子对后，即以中性 H₂O 离去，这颗氧原本就是乙酸的羟基氧！', hands: 3, opacity: 1, highlight: '#D97706' },
             { id: 'h2', el: 'H', x: 512, y: 326, label: 'H', zhLabel: '原酸氢', charge: '', partial: '', lonePairs: [], role: '水分子氢1', hint: '来自乙酸羟基的氢。', hands: 1, opacity: 1 },
             { id: 'h3', el: 'H', x: 522, y: 262, label: 'H', zhLabel: '原醇氢', charge: '', partial: '', lonePairs: [], role: '水分子氢2', hint: '来自乙醇羟基的氢！', hands: 1, opacity: 1 },
-            { id: 'o3', el: 'O', x: 478, y: 178, label: 'O', zhLabel: '酯氧(醇来)', charge: '', partial: '', lonePairs: ['top', 'bottom'], role: '留在酯里的乙醇氧', hint: '已经变成电中性 –OC₂H₅（2 键 + 2 对孤对电子），安稳留在乙酸乙酯分子中！', hands: 2, opacity: 1 },
+            { id: 'o3', el: 'O', x: 478, y: 178, label: 'O', zhLabel: '酯氧(醇来)', charge: '', partial: '', lonePairs: ['top-left', 'top-right'], role: '留在酯里的乙醇氧', hint: '已经变成电中性 –OC₂H₅（2 键 + 2 对孤对电子），安稳留在乙酸乙酯分子中！', hands: 2, opacity: 1 },
             { id: 'et', el: 'R', x: 584, y: 150, label: 'C₂H₅', zhLabel: '乙基', charge: '', partial: '', lonePairs: [], role: '酯的乙基', hint: '与乙醇氧一起留在乙酸乙酯里。', hands: 1, opacity: 1 }
           ],
           bonds: [
