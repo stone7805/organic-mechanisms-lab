@@ -144,6 +144,11 @@ export function renderModuleView(container, {
 
           <div class="narration-body" id="narration-body"></div>
 
+          <div id="audio-error-banner" role="status" aria-live="polite" style="display:none;margin-top:10px;padding:10px 12px;border-radius:var(--radius-sm);background:rgba(245,158,11,0.12);border:1px solid rgba(217,119,6,0.35);font-size:0.82rem;color:var(--text-primary);align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <span id="audio-error-text"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="btn-retry-voice">🔄 重试语音</button>
+          </div>
+
           <div class="analogy-callout">
             <span style="font-size:1.15rem;" aria-hidden="true">💡</span>
             <div>
@@ -256,8 +261,46 @@ export function renderModuleView(container, {
     spans.forEach((sp, i) => sp.classList.toggle('is-speaking', i === idx));
   }
 
+  const errorBanner = container.querySelector('#audio-error-banner');
+  const errorTextEl = container.querySelector('#audio-error-text');
+  const stopBtn = container.querySelector('#btn-stop-voice');
+
+  function hideAudioError() {
+    if (errorBanner) errorBanner.style.display = 'none';
+    if (errorTextEl) errorTextEl.textContent = '';
+  }
+
+  function showAudioError(message) {
+    if (errorTextEl) {
+      errorTextEl.textContent = `⚠️ ${message || '语音不可用，可直接阅读文字旁白或点击重试。'}`;
+    }
+    if (errorBanner) errorBanner.style.display = 'flex';
+  }
+
+  function updateAudioSourceBadge() {
+    const st = audioEngine.getState();
+    if (st.paused) {
+      sourceBadge.textContent =
+        st.source === 'browser-tts'
+          ? '⏸ 浏览器语音已暂停（恢复可能从本句重读）'
+          : '⏸ MP3 已暂停（可从停顿处继续）';
+      return;
+    }
+    if (st.playing) {
+      sourceBadge.textContent = st.source === 'google-mp3' ? '🔊 Google 语音 MP3' : '🔊 浏览器语音朗读';
+      return;
+    }
+    if (!st.manifestLoaded) {
+      sourceBadge.textContent = '⏳ 语音索引加载中（可直接阅读）';
+      return;
+    }
+    const hasPre = audioEngine.hasClip(getCurrentAudioId());
+    sourceBadge.textContent = hasPre ? '🔊 Google 语音 MP3' : '🔊 浏览器语音回退';
+  }
+
   function speakCurrentStep(andAutoAdvance = false) {
     clearAutoAdvance();
+    hideAudioError();
     audioEngine.unlock();
     const text = getCurrentNarrationText();
     const audioId = getCurrentAudioId();
@@ -267,24 +310,41 @@ export function renderModuleView(container, {
       audioId,
       text,
       rate,
-      onStart: () => updateAudioButtonUI(true),
+      onStart: () => {
+        hideAudioError();
+        updateAudioButtonUI('playing');
+        updateAudioSourceBadge();
+      },
       onSentenceIndex: idx => highlightSentence(idx),
       onSourceChange: src => {
         if (src === 'google-mp3') {
           sourceBadge.textContent = '🔊 Google 语音 MP3';
         } else if (src === 'browser-tts') {
           sourceBadge.textContent = '🔊 浏览器语音朗读';
+        } else if (src === 'error') {
+          sourceBadge.textContent = '⚠️ 语音不可用';
         }
+      },
+      onError: err => {
+        clearAutoAdvance();
+        highlightSentence(-1);
+        if (stateManager.getState().autoPlay) {
+          stateManager.setAudioSettings({ autoPlay: false });
+        }
+        updateAudioButtonUI('idle');
+        sourceBadge.textContent = '⚠️ 语音不可用';
+        showAudioError(err?.message || '语音不可用，可直接阅读文字旁白或点击重试。');
       },
       onEnd: () => {
         highlightSentence(-1);
-        updateAudioButtonUI(false);
+        updateAudioButtonUI('idle');
+        updateAudioSourceBadge();
         if ((andAutoAdvance || stateManager.getState().autoPlay) && stepIndex < totalSteps - 1) {
           const step = getCurrentStep();
           // Pause auto-advance if there's an unsolved interactive checkpoint so student can try it!
           if (step.checkpoint && !currentCheckpointState.solved) {
             stateManager.setAudioSettings({ autoPlay: false });
-            updateAudioButtonUI(false);
+            updateAudioButtonUI('idle');
             showToast('到达互动小关卡，先动手挑战一下再继续吧！');
             return;
           }
@@ -293,7 +353,7 @@ export function renderModuleView(container, {
           }, 900);
         } else if (stateManager.getState().autoPlay && stepIndex === totalSteps - 1) {
           stateManager.setAudioSettings({ autoPlay: false });
-          updateAudioButtonUI(false);
+          updateAudioButtonUI('idle');
         }
       }
     });
@@ -327,8 +387,7 @@ export function renderModuleView(container, {
       .map((sent, i) => `<span class="narration-sentence" data-sent-idx="${i}">${annotateGlossaryText(sent)}</span>`)
       .join('');
 
-    const hasPre = audioEngine.hasClip(getCurrentAudioId());
-    sourceBadge.textContent = hasPre ? '🔊 Google 语音 MP3' : '🔊 语音讲解就绪';
+    updateAudioSourceBadge();
   }
 
   function renderCheckpoint() {
@@ -557,6 +616,7 @@ export function renderModuleView(container, {
 
   function goToStep(nextIdx, { animate = true, autoSpeak = false } = {}) {
     clearAutoAdvance();
+    hideAudioError();
     audioEngine.stop();
     updateAudioButtonUI('idle');
 
@@ -614,18 +674,42 @@ export function renderModuleView(container, {
     const st = audioEngine.getState();
     if (st.playing) {
       clearAutoAdvance();
-      audioEngine.stop();
-      highlightSentence(-1);
-      updateAudioButtonUI('idle');
+      if (audioEngine.pause()) {
+        updateAudioButtonUI('paused');
+        updateAudioSourceBadge();
+      }
+    } else if (st.paused) {
+      if (audioEngine.resume()) {
+        updateAudioButtonUI('playing');
+        updateAudioSourceBadge();
+      } else {
+        speakCurrentStep(false);
+      }
     } else {
       speakCurrentStep(false);
     }
   });
 
+  stopBtn?.addEventListener('click', () => {
+    clearAutoAdvance();
+    if (stateManager.getState().autoPlay) {
+      stateManager.setAudioSettings({ autoPlay: false });
+    }
+    audioEngine.stop();
+    highlightSentence(-1);
+    updateAudioButtonUI('idle');
+    updateAudioSourceBadge();
+  });
+
+  container.querySelector('#btn-retry-voice')?.addEventListener('click', () => {
+    speakCurrentStep(false);
+  });
+
   autoPlayBtn.addEventListener('click', () => {
     const nextAuto = !stateManager.getState().autoPlay;
     stateManager.setAudioSettings({ autoPlay: nextAuto });
-    updateAudioButtonUI(audioEngine.getState().playing ? 'playing' : 'idle');
+    const st = audioEngine.getState();
+    updateAudioButtonUI(st.playing ? 'playing' : st.paused ? 'paused' : 'idle');
     if (nextAuto) {
       speakCurrentStep(true);
     } else {
@@ -633,6 +717,7 @@ export function renderModuleView(container, {
       audioEngine.stop();
       highlightSentence(-1);
       updateAudioButtonUI('idle');
+      updateAudioSourceBadge();
     }
   });
 
@@ -645,6 +730,11 @@ export function renderModuleView(container, {
   container.querySelector('#btn-prev-mod')?.addEventListener('click', () => onOpenModule(adjacent.prev.id));
   container.querySelector('#btn-next-mod')?.addEventListener('click', () => onOpenModule(adjacent.next.id));
   container.querySelector('#btn-finish-report')?.addEventListener('click', () => onOpenReport());
+
+  // Update audio badge once async manifest fetch resolves (F14)
+  const unsubManifest = audioEngine.onManifestReady(() => {
+    updateAudioSourceBadge();
+  });
 
   // React to global Mode / Theme switches live!
   const unsubState = stateManager.subscribe((st, changeType) => {
@@ -685,6 +775,7 @@ export function renderModuleView(container, {
     clearAutoAdvance();
     audioEngine.stop();
     stateManager.setAudioSettings({ autoPlay: false });
+    unsubManifest();
     unsubState();
     window.removeEventListener('keydown', onKeyDown);
     if (stage2d) stage2d.destroy();
